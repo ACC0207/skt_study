@@ -216,3 +216,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+.DS_Store
+.vscode/
+.idea/
+.pytest_cache/
+__pycache__/
+*.egg-info/
