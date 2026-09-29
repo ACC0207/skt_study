@@ -1,30 +1,27 @@
-from typing import Callable, Tuple
 import numpy as np
 
+def norme_l1_nu(u, nu=1) :  
+    N = len(u) - 1
+    weights = [1]  + [2*(nu **j) for j in range(N)]
+    norme = 0 
+    for i in range(N):
+        norme += np.abs(u[i]) * weights[i]
+    return norme 
 
-def newton_solve(
-    problem_fn: Callable[[np.ndarray], Tuple[np.ndarray, np.ndarray]],
-    x0: np.ndarray,
-    tol: float = 1e-12,
-    max_iter: int = 20,
-) -> Tuple[np.ndarray, bool, list[float]]:
-    # Newton non-amorti
-    x = np.array(x0, dtype=np.float64, copy=True)
-    history = []
+def newton(H_DH, X, epsilon, max_iter=50) : 
+    """Newton sur H (H_DH renvoie H(X) et DH(X)).
+    renvoie la solution, ou None si Newton ne converge pas en max_iter itérations"""
+    HX, DH_X = H_DH(X)
+    res = norme_l1_nu(HX)
+    it = 0
+    while res > epsilon and it < max_iter : 
+        HX, DH_X = H_DH(X)        
 
-    for it in range(max_iter):
-        F, JF = problem_fn(x)
-        res = float(np.linalg.norm(F, ord=np.inf))
-        history.append(res)
+        delta = np.linalg.solve(DH_X, -HX)
+        X += delta
+        res = norme_l1_nu(HX)
+        it += 1
 
-        if res < tol:
-            return x, True, history
-
-        delta = np.linalg.solve(JF, -F)
-        x += delta
-
-    F, _ = problem_fn(x)
-    res = float(np.linalg.norm(F, ord=np.inf))
-    history.append(res)
-
-    return x, (res < tol), history
+    if res > epsilon or not np.all(np.isfinite(X)) :
+        return None
+    return X

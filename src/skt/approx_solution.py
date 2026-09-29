@@ -1,0 +1,114 @@
+
+"""On doit disposer d'une solution approchée du système limite. 
+Pour cela on implémnete l'algorithme de Newton-Kantorovitch sur F pour obtenir une solution approchée tronquée à ses N premiers coeffs de Fourier.
+Cette solution u est une liste de coefficients correspondant aux N premiers coefficients
+dans sa série de Fourier, on travaille dans l'espace l1"""
+
+import numpy as np
+import random 
+from skt.parameters import SKTParameters
+from skt import plot, utils
+from skt.newton import newton
+
+params = SKTParameters()
+a_1 = params.a1
+b_1 = params.b1
+c_1 = params.c1
+a_2 = params.a2 
+b_2 = params.b2
+c_2 = params.c2
+d_2 = params.d2
+
+
+def H_DH(X) : 
+    """renvoie la fonctionelle de l'équa diff et sa différentielle en u, 
+    étant donné que la convolution de u et u créée des coeffs non nuls pour i >2N, il est nécessaire de faire du padding pour éviter des erreurs de taille
+    """
+
+    N = len(X) - 1
+    v, tau = X[:-1], X[-1]
+
+    identity = np.eye(N)
+    proj = np.zeros((N,N)) ; proj[0][0] = 1
+    e0 = np.zeros(N) ; e0[0] = 1
+
+    lap = np.diag([-(n*np.pi)**2 for n in range(N)])
+
+    lap_v = np.matmul(lap, v)
+    
+    vv = utils.convol(v, v)
+    Mv = utils.mul_operator(v)
+    FX = lap_v + (a_2 / d_2)*v - (c_2/d_2)*vv - (b_2/d_2)*tau*e0 # vecteur F(X)
+    w = utils.inverse(v) 
+    ww = utils.convol(w,w)
+    www = utils.convol(ww,w) 
+    GX = a_1 * w[0] - b_1*tau*ww[0] - c_1
+    H = np.concatenate((FX, np.array([GX])))
+
+    DF_v = lap + (a_2 / d_2)*identity - 2*(c_2/d_2)*Mv # opérateur DF(u) 
+    DF_tau = (-b_2/d_2 * e0)[:, None]
+    DF = np.hstack((DF_v, DF_tau))
+
+    q = proj @ (-a_1 * ww+ 2*b_1*tau * www)
+    DG_v = q[None, :]
+    DG_tau = np.array([[-b_1*ww[0]]])
+    DG = np.hstack((DG_v, DG_tau))
+    
+    DH = np.vstack((DF,DG))
+
+    return H, DH
+
+def initialize(N, tau, rho):
+    coefs = np.zeros(N)
+    coefs[0] = random.uniform(1,5)
+    
+    for i in range(1,N-1): 
+        valeur = random.uniform(-1,1)
+        valeur /= rho **i
+        coefs[i] = valeur 
+    coefs[-1] = tau 
+    return coefs
+
+
+def multi_start(n_runs, N, tau, rho, epsilon):
+    """Lance Newton depuis n_runs initialisations aléatoires, affiche la fréquence de convergence
+    puis trace toutes les runs sur une seule figure"""
+    runs = []
+    for _ in range(n_runs):
+        X = initialize(N, tau, rho)
+        X_init = X.copy()
+        try:
+            with np.errstate(all="ignore"):
+                u = newton(H_DH, X, epsilon)
+        except np.linalg.LinAlgError:
+            u = None
+        runs.append((X_init, u))
+
+    n_conv = sum(u is not None for _, u in runs)
+    print(f"Convergence : {n_conv}/{n_runs} ({100 * n_conv / n_runs:.1f} %)")
+    plot.plot_runs(runs)
+    return runs
+
+
+def main() : 
+    epsilon = 1e-3
+
+    N = 50
+
+    tau = 0.1
+    rho = 2
+    X = initialize(N,tau,rho)
+    X_init = X.copy()  # newton modifie X en place
+
+    ## Calcul d'une solution approchée 
+    try:
+        u = newton(H_DH, X, epsilon)
+    except np.linalg.LinAlgError:
+        u = None
+    print(u)
+    # plot.plot_solution(X_init, u)
+
+    multi_start(20, N, tau, rho, epsilon)
+
+if __name__ == "__main__":
+    main()
