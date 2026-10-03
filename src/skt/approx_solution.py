@@ -49,8 +49,9 @@ def H_DH(X) :
     DF_tau = (-b_2/d_2 * e0)[:, None]
     DF = np.hstack((DF_v, DF_tau))
 
-    q = proj @ (-a_1 * ww+ 2*b_1*tau * www)
-    DG_v = q[None, :]
+    psi = -a_1 * ww + 2 * b_1 * tau * www
+    DG_v = (2.0 * psi)[None, :]
+    DG_v[0, 0] = psi[0]
     DG_tau = np.array([[-b_1*ww[0]]])
     DG = np.hstack((DG_v, DG_tau))
     
@@ -89,13 +90,24 @@ def multi_start(n_runs, N, tau, rho, epsilon):
     plot.plot_runs(runs)
     return runs
 
+def A_B_C():
+    return a_1/a_2, b_1/b_2, c_1/c_2
+
+def comparaison_A_B_C():
+    A,B,C=A_B_C()
+    if (A==B or A==C or B==C): print("Attention A=B ou A=C ou B=C")
+    if B<C: print("Cas B<C")
+    else: print("Cas B>C)")
+    if A<=B : print("Cas A<=B)")
+    elif B<A<(B+C)/2: print ("Cas B<A<((B+C)/2)")
+    else : print ("Cas A>=(B+C)/2")
 
 def main() : 
     epsilon = 1e-3
+    comparaison_A_B_C()
+    N = 20
 
-    N = 50
-
-    tau = 0.1
+    tau = 0.24
     rho = 2
     X = initialize(N,tau,rho)
     X_init = X.copy()  # newton modifie X en place
@@ -108,7 +120,7 @@ def main() :
     print(u)
     # plot.plot_solution(X_init, u)
 
-    multi_start(20, N, tau, rho, epsilon)
+    multi_start(40, N, tau, rho, epsilon)
 
 if __name__ == "__main__":
     main()
