@@ -41,7 +41,6 @@ def H_DH(X) :
     
     w = utils.inverse(v) 
     ww = utils.convol(w,w)
-    www = utils.convol(ww,w) 
     GX = a_1 * w[0] - b_1*tau*ww[0] - c_1
 
     H = np.concatenate((FX, np.array([GX])))
