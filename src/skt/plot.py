@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 
 
 def eval_cos_series(coefs, x):
-    """v(x) = c_0 + 2 * sum_{k>=1} c_k cos(k pi x), convention de mul_operator"""
+    """v(x) = c_0 + 2 * sum_{k>=1} c_k cos(k pi x)"""
     v = coefs[0] * np.ones_like(x)
     for k in range(1, len(coefs)):
         v += 2 * coefs[k] * np.cos(k * np.pi * x)
@@ -37,7 +37,6 @@ def plot_solution(X_init, X_sol=None, ax=None):
 def plot_runs(runs):
     """Trace toutes les runs du multi-start sur une seule figure"""
     n_runs = len(runs)
-    n_conv = sum(u is not None for _, u in runs)
     cols = int(np.ceil(np.sqrt(n_runs)))
     rows = int(np.ceil(n_runs / cols))
     fig, axes = plt.subplots(rows, cols, figsize=(4 * cols, 3 * rows), squeeze=False)
@@ -48,6 +47,5 @@ def plot_runs(runs):
             ax.legend(frameon=False, fontsize=7)
         else:
             ax.axis("off")
-    fig.suptitle(f"Multi-start : {n_conv}/{n_runs} convergences")
     fig.tight_layout()
     plt.show()

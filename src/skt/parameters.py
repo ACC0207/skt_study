@@ -13,4 +13,4 @@ class SKTParameters:
     a2: float = 1.
     b2: float = 1.
     c2: float = 1.
-    d2: float= 0.00001
+    d2: float= 0.005

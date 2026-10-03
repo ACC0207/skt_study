@@ -24,7 +24,6 @@ def H_DH(X) :
     """renvoie la fonctionelle de l'équa diff et sa différentielle en u, 
     étant donné que la convolution de u et u créée des coeffs non nuls pour i >2N, il est nécessaire de faire du padding pour éviter des erreurs de taille
     """
-
     N = len(X) - 1
     v, tau = X[:-1], X[-1]
 
@@ -39,19 +38,23 @@ def H_DH(X) :
     vv = utils.convol(v, v)
     Mv = utils.mul_operator(v)
     FX = lap_v + (a_2 / d_2)*v - (c_2/d_2)*vv - (b_2/d_2)*tau*e0 # vecteur F(X)
+    
     w = utils.inverse(v) 
     ww = utils.convol(w,w)
     www = utils.convol(ww,w) 
     GX = a_1 * w[0] - b_1*tau*ww[0] - c_1
+
     H = np.concatenate((FX, np.array([GX])))
 
     DF_v = lap + (a_2 / d_2)*identity - 2*(c_2/d_2)*Mv # opérateur DF(u) 
     DF_tau = (-b_2/d_2 * e0)[:, None]
     DF = np.hstack((DF_v, DF_tau))
 
-    psi = -a_1 * ww + 2 * b_1 * tau * www
-    DG_v = (2.0 * psi)[None, :]
-    DG_v[0, 0] = psi[0]
+    Mw = utils.mul_operator(w)
+    DG_v_lin = a_1 *e0 - 2.0 * b_1* tau *Mw[0, :]
+    Dinv_v = - utils.mul_operator(ww) 
+    DG_v = np.matmul(DG_v_lin, Dinv_v)[None, :]
+    
     DG_tau = np.array([[-b_1*ww[0]]])
     DG = np.hstack((DG_v, DG_tau))
     
@@ -59,22 +62,34 @@ def H_DH(X) :
 
     return H, DH
 
+def is_positive(u) : 
+    """Test de positivité de la série tronquée sur 0,1
+    """
+    x = np.linspace(0, 1, 500)
+    for abs in x : 
+        if plot.eval_cos_series(u[:-1], abs) < 0 :
+            return False 
+    return True 
+
 def initialize(N, tau, rho):
     coefs = np.zeros(N)
-    coefs[0] = random.uniform(1,5)
+    coefs[0] = random.uniform(1,3)
     
     for i in range(1,N-1): 
         valeur = random.uniform(-1,1)
         valeur /= rho **i
         coefs[i] = valeur 
     coefs[-1] = tau 
+
+    while not is_positive(coefs[:-1]) : 
+        coefs[0] += 0.5
     return coefs
 
 
 def multi_start(n_runs, N, tau, rho, epsilon):
     """Lance Newton depuis n_runs initialisations aléatoires, affiche la fréquence de convergence
-    puis trace toutes les runs sur une seule figure"""
-    runs = []
+    puis trace les runs qui ont convergés sur une seule figure"""
+    runs_conv = []
     for _ in range(n_runs):
         X = initialize(N, tau, rho)
         X_init = X.copy()
@@ -83,12 +98,13 @@ def multi_start(n_runs, N, tau, rho, epsilon):
                 u = newton(H_DH, X, epsilon)
         except np.linalg.LinAlgError:
             u = None
-        runs.append((X_init, u))
+        if (u is not None and np.all(np.isfinite(u)) and is_positive(u)): 
+            runs_conv.append((X_init, u))
 
-    n_conv = sum(u is not None for _, u in runs)
+    n_conv = len(runs_conv)
     print(f"Convergence : {n_conv}/{n_runs} ({100 * n_conv / n_runs:.1f} %)")
-    plot.plot_runs(runs)
-    return runs
+    plot.plot_runs(runs_conv)
+    return runs_conv
 
 def A_B_C():
     return a_1/a_2, b_1/b_2, c_1/c_2
@@ -103,24 +119,16 @@ def comparaison_A_B_C():
     else : print ("Cas A>=(B+C)/2")
 
 def main() : 
-    epsilon = 1e-3
+    epsilon = 1e-5
     comparaison_A_B_C()
     N = 20
 
     tau = 0.24
-    rho = 2
+    rho = 1.3
     X = initialize(N,tau,rho)
     X_init = X.copy()  # newton modifie X en place
 
-    ## Calcul d'une solution approchée 
-    try:
-        u = newton(H_DH, X, epsilon)
-    except np.linalg.LinAlgError:
-        u = None
-    print(u)
-    # plot.plot_solution(X_init, u)
-
-    multi_start(40, N, tau, rho, epsilon)
+    runs_conv = multi_start(100, N, tau, rho, epsilon)
 
 if __name__ == "__main__":
     main()
