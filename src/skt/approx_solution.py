@@ -60,21 +60,23 @@ def H_DH(X) :
     return H, DH
 
 def initialize(N, tau, rho):
-    coefs = np.zeros(N)
-    coefs[0] = random.uniform(1,5)
+    coefs = np.zeros(N+1)
+    coefs[0] = random.uniform(1,3)
     
-    for i in range(1,N-1): 
+    for i in range(1,N): 
         valeur = random.uniform(-1,1)
         valeur /= rho **i
         coefs[i] = valeur 
     coefs[-1] = tau 
+    while not is_positive(coefs[:-1]) : 
+        coefs[0] += 0.5
     return coefs
 
 
-def multi_start(n_runs, N, tau, rho, epsilon):
+def multi_start(n_runs, N, tau, rho, epsilon, tol):
     """Lance Newton depuis n_runs initialisations aléatoires, affiche la fréquence de convergence
     puis trace toutes les runs sur une seule figure"""
-    runs = []
+    runs_conv = []
     for _ in range(n_runs):
         X = initialize(N, tau, rho)
         X_init = X.copy()
@@ -83,17 +85,31 @@ def multi_start(n_runs, N, tau, rho, epsilon):
                 u = newton(H_DH, X, epsilon)
         except np.linalg.LinAlgError:
             u = None
-        runs.append((X_init, u))
+        if (u is not None and np.all(np.isfinite(u)) and is_positive(u) and not is_u_constant(u, tol)): ## ajout optionnel si on veut des solutions non constantes
+            runs_conv.append((X_init, u))
 
-    n_conv = sum(u is not None for _, u in runs)
+    n_conv = len(runs_conv)
     print(f"Convergence : {n_conv}/{n_runs} ({100 * n_conv / n_runs:.1f} %)")
-    plot.plot_runs(runs)
-    return runs
+    plot.plot_runs(runs_conv)
+    plot.plot_coefficients(runs_conv)
+    return runs_conv
+
+def is_positive(u) : 
+    """Test de positivité de la série tronquée sur 0,1
+    """
+    x = np.linspace(0, 1, 500)
+    for abs in x : 
+        if plot.eval_cos_series(u[:-1], abs) <= 0 :
+            return False 
+    return True 
 
 def A_B_C():
+    """Calcul les grandeurs A=a_1/a_2, B=b_1/b_2 et C=c_1/c_2
+    """
     return a_1/a_2, b_1/b_2, c_1/c_2
 
 def comparaison_A_B_C():
+    """ Compare les grandeurs A, B et C"""
     A,B,C=A_B_C()
     if (A==B or A==C or B==C): print("Attention A=B ou A=C ou B=C")
     if B<C: print("Cas B<C")
@@ -102,25 +118,26 @@ def comparaison_A_B_C():
     elif B<A<(B+C)/2: print ("Cas B<A<((B+C)/2)")
     else : print ("Cas A>=(B+C)/2")
 
+def is_u_constant(u, tol):
+    """ Permet de savoir si u est une solution constante """
+    N=len(u)-1
+    for i in range(1,N):
+        if abs(u[i]) >tol : return False
+    return True
+
 def main() : 
-    epsilon = 1e-3
+    epsilon = 1e-10
     comparaison_A_B_C()
     N = 20
-
+    tol= 0.02 ## tolérance pour savoir si u est constante ou pas
     tau = 0.24
-    rho = 2
+    rho = 1.3
     X = initialize(N,tau,rho)
     X_init = X.copy()  # newton modifie X en place
 
     ## Calcul d'une solution approchée 
-    try:
-        u = newton(H_DH, X, epsilon)
-    except np.linalg.LinAlgError:
-        u = None
-    print(u)
-    # plot.plot_solution(X_init, u)
+    runs_conv=multi_start(100, N, tau, rho, epsilon, tol)
 
-    multi_start(40, N, tau, rho, epsilon)
 
 if __name__ == "__main__":
     main()
