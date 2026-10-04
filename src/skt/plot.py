@@ -87,7 +87,6 @@ def plot_coefficients(runs_conv):
     for j in range(n, len(axes_flat)):
         fig.delaxes(axes_flat[j])
 
-    # Labels globaux sur les axes extérieurs
     for r in range(n_rows):
         axes[r, 0].set_ylabel(r'$|\hat{v}_k|$', fontsize=10)
     for c in range(n_cols):
@@ -96,4 +95,59 @@ def plot_coefficients(runs_conv):
     fig.suptitle(r'Décroissance spectrale des solutions ($v \in \ell^1_\nu$)', y=1.0)
 
     plt.tight_layout()
+    plt.show()
+
+
+def plot_bifurcation_diagram(sol, valeurs_d_2):
+    """Trace le diagramme de bifurcation 
+    """
+    if len(sol) == 0:
+        print("Aucune solution le long de la branche à tracer.")
+        return
+
+    sol = np.array(sol)
+    d2_vals = np.array(valeurs_d_2)
+    amplitudes = np.array([np.linalg.norm(u[1:-1]) for u in sol])
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5))
+
+    ax1.plot(d2_vals, amplitudes, "o-", color="navy", markersize=3, lw=1.2)
+    ax1.set_xlabel(r"Paramètre $d_2$", fontsize=11)
+    ax1.set_ylabel(
+        r"Amplitude $\|\hat{\mathbf{v}}_{\perp}\|_{2}$", fontsize=11
+    )
+    ax1.set_title("Diagramme de bifurcation ", fontsize=12)
+    ax1.grid(True, linestyle="--", alpha=0.4)
+    for side in ("top", "right"):
+        ax1.spines[side].set_visible(False)
+
+    x_grid = np.linspace(0.0, 1.0, 300)
+    idx_samples = np.linspace(0, len(sol) - 1, min(5, len(sol)), dtype=int)
+    colors = plt.cm.viridis(np.linspace(0, 1, len(idx_samples)))
+
+    for idx, col in zip(idx_samples, colors):
+        v_coeffs = sol[idx][:-1]
+        v_x = eval_cos_series(v_coeffs, x_grid)
+        ax2.plot(
+            x_grid,
+            v_x,
+            color=col,
+            lw=1.5,
+            label=rf"$d_2={d2_vals[idx]:.3f}$ ($\tau={sol[idx][-1]:.2f}$)",
+        )
+
+    ax2.axhline(0, color="black", lw=0.6, alpha=0.5)
+    ax2.set_xlim(0, 1)
+    ax2.set_xlabel("$x$", fontsize=11)
+    ax2.set_ylabel("$v(x)$", fontsize=11)
+    ax2.set_title("Courbe v(x)", fontsize=12)
+    ax2.legend(frameon=False, fontsize=8, loc="best")
+    ax2.grid(True, linestyle="--", alpha=0.4)
+    for side in ("top", "right"):
+        ax2.spines[side].set_visible(False)
+
+    fig.tight_layout()
+    plt.show()
+
+    fig.tight_layout()
     plt.show()

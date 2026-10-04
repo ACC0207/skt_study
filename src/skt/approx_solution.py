@@ -9,6 +9,7 @@ import random
 from skt.parameters import SKTParameters
 from skt import plot, utils
 from skt.newton import newton
+from skt import continuation
 
 params = SKTParameters()
 a_1 = params.a1
@@ -29,7 +30,6 @@ def H_DH(X) :
     v, tau = X[:-1], X[-1]
 
     identity = np.eye(N)
-    proj = np.zeros((N,N)) ; proj[0][0] = 1
     e0 = np.zeros(N) ; e0[0] = 1
 
     lap = np.diag([-(n*np.pi)**2 for n in range(N)])
@@ -90,6 +90,7 @@ def multi_start(n_runs, N, tau, rho, epsilon, tol):
 
     n_conv = len(runs_conv)
     print(f"Convergence : {n_conv}/{n_runs} ({100 * n_conv / n_runs:.1f} %)")
+    if n_conv==0: return runs_conv
     plot.plot_runs(runs_conv)
     plot.plot_coefficients(runs_conv)
     return runs_conv
@@ -132,11 +133,12 @@ def main() :
     tol= 0.02 ## tolérance pour savoir si u est constante ou pas
     tau = 0.24
     rho = 1.3
+    n_runs=100
     X = initialize(N,tau,rho)
     X_init = X.copy()  # newton modifie X en place
 
     ## Calcul d'une solution approchée 
-    runs_conv=multi_start(100, N, tau, rho, epsilon, tol)
+    runs_conv=multi_start(n_runs, N, tau, rho, epsilon, tol)
 
 
 if __name__ == "__main__":
