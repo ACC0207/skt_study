@@ -60,6 +60,20 @@ def mul_operator(u):
     H[:, 0] = 0
     return T + H
 
+def mul_operator_non_tronque(u):
+    """ Nécessaire pour la CAP d'avoir toutes les harmoniques """
+    N=len(u)
+    dim_target=2*N-1
+    u_padded=np.zeros(2*dim_target)
+    u_padded[:N]=u
+    i=np.arange(dim_target)[:, None]
+    j=np.arange(N)[None, :]
+    T = u_padded[np.abs(i - j)] ## matrice de Toeplitz non tronquée
+    H=u_padded[i + j] ## matrice de Hankel non tronquée
+    H[:, 0] = 0
+    return T+H
+
+
 def inverse(v):
     N = len(v)
     M = mul_operator(v)
@@ -72,4 +86,7 @@ def convol(u,v) :
     """On renvoie les coefficients de Fourier de uv obtenu par produit de convolution
     """
     return np.matmul(mul_operator(u), v)
+
+def convol_npn_tronque(u,v):
+    return np.matmul(mul_operator_non_tronque(u), v)
 

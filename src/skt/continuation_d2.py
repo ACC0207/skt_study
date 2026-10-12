@@ -83,6 +83,16 @@ def find_next_x1_d2(u, d2, v_prev, eps, delta_s=0.01):
     w1=newton.newton(H_DH_continuation, w_pred, eps)
     return w1[:-1], w1[-1], v0
 
+def approximate_DH_inv(X):
+     DH_approch=approx_solution.H_DH(X)[1]
+     DH_approx_inv=np.linalg.inv(DH_approch)
+     N=len(DH_approch)
+     DH_inv=np.zeros((2*N-2))
+     DH_inv[:N,:N]=DH_approx_inv
+     for i in range(N+1, 2*N-2):
+          DH_inv[i,i]=1/(np.pi*i)**2
+     return DH_inv
+
 
 def methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol):
     runs_conv=approx_solution.multi_start(n_runs,N,tau, rho,epsilon, tol)
