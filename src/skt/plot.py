@@ -99,31 +99,46 @@ def plot_coefficients(runs_conv):
 
 
 def plot_bifurcation_diagram(sol, valeurs_d_2):
-    """Trace le diagramme de bifurcation 
+    """Trace le diagramme de bifurcation et quelques profils v(x) le long de la branche.
+    valeurs_d_2 : soit la liste des d_2, soit la liste des 7 paramètres (a1,b1,c1,a2,b2,c2,d2) à chaque pas,
+    auquel cas on trace l'évolution de chaque paramètre au lieu de l'amplitude.
     """
     if len(sol) == 0:
         print("Aucune solution le long de la branche à tracer.")
         return
 
     sol = np.array(sol)
-    d2_vals = np.array(valeurs_d_2)
+    valeurs = np.array(valeurs_d_2)
+    tous_les_params = valeurs.ndim == 2
+    d2_vals = valeurs[:, -1] if tous_les_params else valeurs
     amplitudes = np.array([np.linalg.norm(u[1:-1]) for u in sol])
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5))
-
-    ax1.plot(d2_vals, amplitudes, "o-", color="navy", markersize=3, lw=1.2)
-    ax1.set_xlabel(r"Paramètre $d_2$", fontsize=11)
-    ax1.set_ylabel(
-        r"Amplitude $\|\hat{\mathbf{v}}_{\perp}\|_{2}$", fontsize=11
-    )
-    ax1.set_title("Diagramme de bifurcation ", fontsize=12)
-    ax1.grid(True, linestyle="--", alpha=0.4)
-    for side in ("top", "right"):
-        ax1.spines[side].set_visible(False)
 
     x_grid = np.linspace(0.0, 1.0, 300)
     idx_samples = np.linspace(0, len(sol) - 1, min(5, len(sol)), dtype=int)
     colors = plt.cm.viridis(np.linspace(0, 1, len(idx_samples)))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5))
+
+    if tous_les_params:
+        noms = ["a_1", "b_1", "c_1", "a_2", "b_2", "c_2", "d_2"]
+        pas = np.arange(len(sol))
+        for k, nom in enumerate(noms):
+            ax1.plot(pas, valeurs[:, k] - valeurs[0, k], lw=1.5, label=rf"${nom}$")
+        ax1.axhline(0, color="black", lw=0.6, alpha=0.5)
+        ax1.set_xlabel("Pas de continuation", fontsize=11)
+        ax1.set_ylabel("Variation du paramètre depuis le départ", fontsize=11)
+        ax1.set_title("Évolution des paramètres", fontsize=12)
+        ax1.legend(frameon=False, fontsize=8, ncol=2, loc="best")
+    else:
+        ax1.plot(d2_vals, amplitudes, "o-", color="navy", markersize=3, lw=1.2)
+        ax1.set_xlabel(r"Paramètre $d_2$", fontsize=11)
+        ax1.set_ylabel(
+            r"Amplitude $\|\hat{\mathbf{v}}_{\perp}\|_{2}$", fontsize=11
+        )
+        ax1.set_title("Diagramme de bifurcation ", fontsize=12)
+    ax1.grid(True, linestyle="--", alpha=0.4)
+    for side in ("top", "right"):
+        ax1.spines[side].set_visible(False)
 
     for idx, col in zip(idx_samples, colors):
         v_coeffs = sol[idx][:-1]

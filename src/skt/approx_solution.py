@@ -9,7 +9,6 @@ import random
 from skt.parameters import SKTParameters
 from skt import plot, utils
 from skt.newton import newton
-from skt import continuation
 
 params = SKTParameters()
 a_1 = params.a1
@@ -38,15 +37,15 @@ def H_DH(X) :
     
     vv = utils.convol(v, v)
     Mv = utils.mul_operator(v)
-    FX = lap_v + (a_2 / d_2)*v - (c_2/d_2)*vv - (b_2/d_2)*tau*e0 # vecteur F(X)
+    FX = d_2 * lap_v + a_2 * v - c_2*vv - b_2*tau*e0 # vecteur F(X)
     w = utils.inverse(v) 
     ww = utils.convol(w,w)
     www = utils.convol(ww,w) 
     GX = a_1 * w[0] - b_1*tau*ww[0] - c_1
     H = np.concatenate((FX, np.array([GX])))
 
-    DF_v = lap + (a_2 / d_2)*identity - 2*(c_2/d_2)*Mv # opérateur DF(u) 
-    DF_tau = (-b_2/d_2 * e0)[:, None]
+    DF_v = d_2 * lap + a_2*identity - 2*c_2*Mv # opérateur DF(u) 
+    DF_tau = (-b_2* e0)[:, None]
     DF = np.hstack((DF_v, DF_tau))
 
     psi = -a_1 * ww + 2 * b_1 * tau * www
@@ -87,12 +86,13 @@ def multi_start(n_runs, N, tau, rho, epsilon, tol):
             u = None
         if (u is not None and np.all(np.isfinite(u)) and is_positive(u) and not is_u_constant(u, tol)): ## ajout optionnel si on veut des solutions non constantes
             runs_conv.append((X_init, u))
-
     n_conv = len(runs_conv)
+    if n_conv > 0:
+        p = utils.params_to_array(params)
+        utils.save_solutions([u for _, u in runs_conv], [p] * n_conv)
     print(f"Convergence : {n_conv}/{n_runs} ({100 * n_conv / n_runs:.1f} %)")
     if n_conv==0: return runs_conv
     plot.plot_runs(runs_conv)
-    plot.plot_coefficients(runs_conv)
     return runs_conv
 
 def is_positive(u) : 
@@ -132,13 +132,13 @@ def main() :
     N = 20
     tol= 0.02 ## tolérance pour savoir si u est constante ou pas
     tau = 0.24
-    rho = 1.3
-    n_runs=100
+    rho = 1.5
+    n_runs=400
     X = initialize(N,tau,rho)
     X_init = X.copy()  # newton modifie X en place
 
     ## Calcul d'une solution approchée 
-    runs_conv=multi_start(n_runs, N, tau, rho, epsilon, tol)
+    runs_conv = multi_start(n_runs, N, tau, rho, epsilon, tol)
 
 
 if __name__ == "__main__":
