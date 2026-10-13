@@ -12,4 +12,4 @@ class SKTParameters:
     a2 = 1.
     b2 = 1.
     c2 = 1.
-    d2 = 0.0001
+    d2 = 0.005

@@ -71,7 +71,7 @@ def branch_out(X, params, X_pred, params_pred, v_prev):
     det = np.linalg.det(DH_extended)
     _, sigma, V = np.linalg.svd(DH) 
     sigma_n = sigma[-1]
-    print(f"Avant dernière vap de la différentielle : {sigma_n}") 
+    #print(f"Avant dernière vap de la différentielle : {sigma_n}") 
     r_n = V[-8]
     if np.dot(v_prev, r_n) < 0:  
         return -r_n, det, sigma_n
@@ -146,8 +146,8 @@ def main() :
     params_init = utils.params_to_array(params)
     sol, valeurs_params = methode_avec_continuation(params_init, n_runs, n_steps, N, tau, rho, epsilon, tol, delta_s=0.05)
     if len(sol) > 0:
-        for i in range(len(sol)) : 
-            print(sol[i], valeurs_params[i])
+        # for i in range(len(sol)) : 
+            # print(sol[i], valeurs_params[i])
             ## plot.plot_solution(X_init, sol[i])
         plot.plot_bifurcation_diagram(sol, valeurs_params)
     else :

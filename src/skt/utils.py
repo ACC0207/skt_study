@@ -11,17 +11,25 @@ def params_to_array(params):
         params.d2,
     ])
 
-def save_solutions(sol, valeurs_params, path="data/solutions.json"):
-    """Ajoute au fichier les solutions X = (v, tau) avec les paramètres pour lesquels elles ont été calculées"""
+def save_solutions(sol, valeurs_params, path="data/solutions.json", tol=0.02):
+    """Ajoute au fichier les nouvelles solutions X = (v, tau) avec les paramètres pour lesquels elles ont été calculées"""
     donnees = []
     if os.path.exists(path):
         with open(path) as f:
             donnees = json.load(f)
-    donnees += [
-        {"params": dict(zip(NOMS_PARAMS, np.asarray(p).tolist())),
-         "v": np.asarray(X[:-1]).tolist(), "tau": float(X[-1])}
-        for X, p in zip(sol, valeurs_params)
-    ]
+
+    for X, p in zip(sol, valeurs_params):
+        if not any(
+            np.linalg.norm(np.asarray(X[:5]) - np.asarray(d["v"][:5])) < tol
+            and abs(float(X[-1]) - d["tau"]) < tol
+            and np.linalg.norm(np.asarray(p) - np.array([d["params"][k] for k in NOMS_PARAMS])) < tol
+            for d in donnees
+        ):
+            donnees.append({
+                "params": dict(zip(NOMS_PARAMS, np.asarray(p).tolist())),
+                "v": np.asarray(X[:-1]).tolist(),
+                "tau": float(X[-1])
+            })
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w") as f:
         json.dump(donnees, f, indent=2)
@@ -33,6 +41,12 @@ def load_solutions(path="data/solutions.json"):
     sol = [np.array(d["v"] + [d["tau"]]) for d in donnees]
     valeurs_params = [np.array([d["params"][k] for k in NOMS_PARAMS]) for d in donnees]
     return sol, valeurs_params
+
+def clear_solutions(path="data/solutions.json"):
+  """Vide le fichier JSON de solutions."""
+  if os.path.exists(path):
+    with open(path, "w") as f:
+      json.dump([], f, indent=2)
 
 def toeplitz(u) : 
     N = len(u)
@@ -60,6 +74,20 @@ def mul_operator(u):
     H[:, 0] = 0
     return T + H
 
+def mul_operator_non_tronque(u):
+    """ Nécessaire pour la CAP d'avoir toutes les harmoniques """
+    N=len(u)
+    dim_target=2*N-1
+    u_padded=np.zeros(2*dim_target)
+    u_padded[:N]=u
+    i=np.arange(dim_target)[:, None]
+    j=np.arange(N)[None, :]
+    T = u_padded[np.abs(i - j)] ## matrice de Toeplitz non tronquée
+    H=u_padded[i + j] ## matrice de Hankel non tronquée
+    H[:, 0] = 0
+    return T+H
+
+
 def inverse(v):
     N = len(v)
     M = mul_operator(v)
@@ -72,4 +100,7 @@ def convol(u,v) :
     """On renvoie les coefficients de Fourier de uv obtenu par produit de convolution
     """
     return np.matmul(mul_operator(u), v)
+
+def convol_non_tronque(u,v):
+    return np.matmul(mul_operator_non_tronque(u), v)
 
