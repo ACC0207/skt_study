@@ -4,6 +4,7 @@ from skt import parameters
 from skt import utils
 from skt import approx_solution
 from skt import plot
+import os
 
 params = parameters.SKTParameters()
 a_1 = params.a1
@@ -95,25 +96,29 @@ def approximate_DH_inv(X):
 
 
 def methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol):
-    runs_conv=approx_solution.multi_start(n_runs,N,tau, rho,epsilon, tol)
-    if len(runs_conv)==0:
-        print("Aucune solution intiale non constante")
-        return [], []
-    else: 
-         X=runs_conv[0][1]
-    d2=d_2
-    v_prev=None
-    sol, valeurs_d_2=[],[]
-    for _ in range(n_steps):
-        try:
-            with np.errstate(all="ignore"):
-                X, d2, v_prev= find_next_x1_d2(X, d2, v_prev, epsilon, delta_s=0.1)
-                if (X is not None and np.all(np.isfinite(X)) and approx_solution.is_positive(X)):
-                    sol.append(X)
-                    valeurs_d_2.append(d2)
-        except np.linalg.LinAlgError:
-                    break
-    return sol, valeurs_d_2
+    if not os.path.exists("data/solutions.json"):
+        runs_conv=approx_solution.multi_start(n_runs,N,tau, rho,epsilon, tol) ## enregistre ses solutions dans data/solutions.json
+        if len(runs_conv)==0:
+            print("Aucune solution intiale non constante")
+            return [], []
+    sol_stock, params_stock = utils.load_solutions()
+    tableau_sol_d2=[]
+    n=len(sol_stock)
+    for i in range(n):
+        X, d2 = sol_stock[i], params_stock[i][-1]
+        v_prev=None
+        sol, valeurs_d_2=[],[]
+        for _ in range(n_steps):
+            try:
+                with np.errstate(all="ignore"):
+                    X, d2, v_prev= find_next_x1_d2(X, d2, v_prev, epsilon, delta_s=0.1)
+                    if (X is not None and np.all(np.isfinite(X)) and approx_solution.is_positive(X)):
+                        sol.append(X)
+                        valeurs_d_2.append(d2)
+            except np.linalg.LinAlgError:
+                        break
+        tableau_sol_d2.append((sol, valeurs_d_2))
+    return tableau_sol_d2
 
 
 def main() : 
@@ -128,14 +133,17 @@ def main() :
     n_runs=100
     n_steps=20
 
-    sol, valeurs_d_2=methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol)
-    if len(sol) > 0:
-        plot.plot_bifurcation_diagram(sol, valeurs_d_2)
+    tableau_sol_d2=methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol)
+    n=len(tableau_sol_d2)
+    for i in range(n):
+        sol, valeurs_d_2=tableau_sol_d2[i]
+        if len(sol) > 0:
+            plot.plot_bifurcation_diagram(sol, valeurs_d_2)
 
 
-        idx_echantillon = np.linspace(0, len(sol) - 1, min(6, len(sol)), dtype=int)
-        echantillon_runs = [(sol[i], sol[i]) for i in idx_echantillon]
-        plot.plot_coefficients(echantillon_runs)
+            idx_echantillon = np.linspace(0, len(sol) - 1, min(6, len(sol)), dtype=int)
+            echantillon_runs = [(sol[i], sol[i]) for i in idx_echantillon]
+            plot.plot_coefficients(echantillon_runs)
 
 
 if __name__ == "__main__":
