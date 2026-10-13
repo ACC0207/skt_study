@@ -1,4 +1,38 @@
+import json
+import os
 import numpy as np
+
+NOMS_PARAMS = ["a1", "b1", "c1", "a2", "b2", "c2", "d2"]
+
+def params_to_array(params):
+    return np.array([
+        params.a1, params.b1, params.c1,
+        params.a2, params.b2, params.c2,
+        params.d2,
+    ])
+
+def save_solutions(sol, valeurs_params, path="data/solutions.json"):
+    """Ajoute au fichier les solutions X = (v, tau) avec les paramètres pour lesquels elles ont été calculées"""
+    donnees = []
+    if os.path.exists(path):
+        with open(path) as f:
+            donnees = json.load(f)
+    donnees += [
+        {"params": dict(zip(NOMS_PARAMS, np.asarray(p).tolist())),
+         "v": np.asarray(X[:-1]).tolist(), "tau": float(X[-1])}
+        for X, p in zip(sol, valeurs_params)
+    ]
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(donnees, f, indent=2)
+
+def load_solutions(path="data/solutions.json"):
+    """Renvoie (sol, valeurs_params) enregistrées par save_solutions"""
+    with open(path) as f:
+        donnees = json.load(f)
+    sol = [np.array(d["v"] + [d["tau"]]) for d in donnees]
+    valeurs_params = [np.array([d["params"][k] for k in NOMS_PARAMS]) for d in donnees]
+    return sol, valeurs_params
 
 def toeplitz(u) : 
     N = len(u)

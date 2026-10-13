@@ -2,9 +2,9 @@ import numpy as np
 
 def norme_l1_nu(u, nu=1) :  
     N = len(u) - 1
-    weights = [1]  + [2*(nu **j) for j in range(N)]
+    weights = [1]  + [2*(nu **(j+1))for j in range(N)]
     norme = 0 
-    for i in range(N):
+    for i in range(N+1):
         norme += np.abs(u[i]) * weights[i]
     return norme 
 
@@ -25,3 +25,4 @@ def newton(H_DH, X, epsilon, max_iter=50) :
     if res > epsilon or not np.all(np.isfinite(X)) :
         return None
     return X
+
