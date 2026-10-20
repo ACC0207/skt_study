@@ -134,16 +134,17 @@ def main() :
     n_steps=20
 
     tableau_sol_d2=methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol)
+    plot.plot_all_bifurcation_branches(tableau_sol_d2)
     n=len(tableau_sol_d2)
     for i in range(n):
         sol, valeurs_d_2=tableau_sol_d2[i]
         if len(sol) > 0:
-            plot.plot_bifurcation_diagram(sol, valeurs_d_2)
+            #plot.plot_bifurcation_diagram(sol, valeurs_d_2)
 
 
             idx_echantillon = np.linspace(0, len(sol) - 1, min(6, len(sol)), dtype=int)
             echantillon_runs = [(sol[i], sol[i]) for i in idx_echantillon]
-            plot.plot_coefficients(echantillon_runs)
+            #plot.plot_coefficients(echantillon_runs)
 
 
 if __name__ == "__main__":
