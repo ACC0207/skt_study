@@ -166,3 +166,14 @@ def plot_bifurcation_diagram(sol, valeurs_d_2):
 
     fig.tight_layout()
     plt.show()
+
+def plot_all_bifurcation_branches(tableau_sol_d2):
+  fig, ax = plt.subplots(figsize=(6, 4))
+  for sol, d2 in filter(lambda b: len(b[0]), tableau_sol_d2):
+    s = np.asarray(sol)
+    v0 = s[:, 0] + 2.0 * np.sum(s[:, 1:-1], axis=1)
+    ax.plot(np.atleast_1d(d2), v0, "o-", ms=2, lw=1)
+  ax.set(xlabel=r"$d_2$", ylabel=r"$v(0)$")
+  ax.grid(True, alpha=0.3)
+  plt.tight_layout()
+  plt.show()
