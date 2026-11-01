@@ -14,14 +14,24 @@ def newton(H_DH, X, epsilon, max_iter=50) :
     HX, DH_X = H_DH(X)
     res = norme_l1_nu(HX)
     it = 0
-    while res > epsilon and it < max_iter : 
+    while it < max_iter : 
         HX, DH_X = H_DH(X)        
-
-        delta = np.linalg.solve(DH_X, -HX)
-        X += delta
         res = norme_l1_nu(HX)
+        if res<=epsilon:
+            return X
+        if not (np.all(np.isfinite(HX)) and np.all(np.isfinite(DH_X))):  ## ajout pour robustesse numérique 
+            return None
+
+        try:
+            delta = np.linalg.solve(DH_X, -HX)
+        except np.linalg.LinAlgError:
+            return None
+        X = X+delta
+        
         it += 1
 
+    HX, _ = H_DH(X)
+    res = norme_l1_nu(HX)
     if res > epsilon or not np.all(np.isfinite(X)) :
         return None
     return X
