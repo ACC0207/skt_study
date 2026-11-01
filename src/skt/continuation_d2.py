@@ -53,11 +53,12 @@ def D_H_d2_dynamique(X, d2):
     D_H_d2= np.hstack((DH, d_H))
     return H, D_H_d2
 
-def find_v0(D_H_d2, v_prev= None):
+def find_v0(D_H_d2, v_prev= None, direction=+1):
+    # ajout de direction pour choisir dans quel sens on parcourt (d2 croissants ou décroissants)
     U, sigma, V= np.linalg.svd(D_H_d2)
     v0_1=V[-1]
     if v_prev is None:
-        return v0_1 if v0_1[-1] > 0 else -v0_1 #démarrage pour les d2 croissants mais on peut changer
+        return v0_1 if (v0_1[-1] * direction > 0) else -v0_1 #démarrage pour les d2 croissants mais on peut changer
     if np.dot(v_prev, v0_1) < 0:  
         return -v0_1
     return v0_1
@@ -65,11 +66,17 @@ def find_v0(D_H_d2, v_prev= None):
     
 
 
-def find_next_x1_d2(u, d2, v_prev, eps, delta_s=0.01):
+def find_next_x1_d2(u, d2, v_prev, eps, direction=+1, delta_s=0.01, epsilon_branch = 1e-3, d2_min=1e-4):
+    # On ajoute la direction pour forcer à parcourir vers d2 tend vers 0
+    if d2 <= d2_min and direction < 0:
+        return None, None, None, None, None
     w=np.append(u,d2)
     d_H= D_H_d2_dynamique(u,d2)[1]
-    v0=find_v0(d_H, v_prev)
+    v0=find_v0(d_H, v_prev, direction)
     w_pred= w+delta_s*v0
+
+    if w_pred[-1] <= d2_min:
+        return None, None, None, None, None
 
     def H_DH_continuation(w):
         u=w[:-1]
@@ -82,7 +89,21 @@ def find_next_x1_d2(u, d2, v_prev, eps, delta_s=0.01):
         return H_d2, DH
 
     w1=newton.newton(H_DH_continuation, w_pred, eps)
-    return w1[:-1], w1[-1], v0
+    if w1 is None or w1[-1] <= d2_min: 
+        print("Pas de convergence Newton avec la méthode de continuation")
+        return None, None, None, None, None
+    X1, d2_1 = w1[:-1], w1[-1]
+    r_n, signe, sigma_min = branch_out(X1, d2_1, u, d2, v0)
+    return X1, d2_1, v0, signe, sigma_min
+
+
+
+def H_DH_extended(w, w_pred, v0) : 
+    H,DH = D_H_d2_dynamique(w[:-1], w[-1])
+    g = v0 @ (w - w_pred)
+    dg = v0[None, :]
+    return np.concatenate(([g], H)), np.vstack((dg, DH))
+
 
 def approximate_DH_inv(X):
      DH_approch=approx_solution.H_DH(X)[1]
@@ -91,11 +112,58 @@ def approximate_DH_inv(X):
      DH_inv=np.zeros((2*N-2))
      DH_inv[:N,:N]=DH_approx_inv
      for i in range(N+1, 2*N-2):
-          DH_inv[i,i]=1/(np.pi*i)**2
+          DH_inv[i,i]=-1/(np.pi*i)**2
      return DH_inv
 
 
-def methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol):
+def branch_out(X, d2, X_pred, params_pred, v0):
+    """On est à un croisement ssi le déterminant de la différentielle étendue est nul. 
+    En pratique on renvoie une direction correspondant à l'avant dernière valeur propre (quasi nulle) de la différentielle non étenude. 
+    """
+
+    _, DH_extended = H_DH_extended(np.append(X, d2), np.append(X_pred, params_pred), v0)
+    DH = DH_extended[1:, :]
+    
+    signe, _ = np.linalg.slogdet(DH_extended)
+    _, sigma, V = np.linalg.svd(DH) 
+    sigma_n = sigma[-1]
+    #print(f"Avant dernière vap de la différentielle : {sigma_n}") 
+    r_n = V[-2]
+    return r_n, signe, sigma_n
+
+def continuer_demi_branche(X_start, d2_start, direction, n_steps, epsilon, delta_s=0.1):
+    sol_branche, d2_branche = [], []
+    X, d2 = X_start, d2_start
+    v_prev = None
+    det_prev = None
+    raison = f"Nombre max de pas ({n_steps})"
+    for step in range(n_steps):
+        try:
+            with np.errstate(all="ignore"):
+                X_next, d2_next, v_prev, signe, sigma_min = find_next_x1_d2(
+                    X, d2, v_prev, epsilon, direction=direction, delta_s=delta_s
+                )
+                if X_next is None:
+                    raison = f"Échec Newton ou asymptote d2->0 atteinte (d2={d2:.4f})"
+                    break
+                if not np.all(np.isfinite(X_next)):
+                    raison = (f"Divergence numérique au pas {step} (d2 ="f" {d2_next:.4f})")
+                    break
+                if not approx_solution.is_positive(X_next):
+                    raison = f"Solution non positive v[0]<0 (d2={d2_next:.4f})"
+                    break
+                if det_prev is not None and signe != det_prev:
+                    print(f"    * [Bifurcation] Pas {step} | d2 = {d2_next:.5f} | Changement"f" det | sigma_min = {sigma_min:.2e}")
+                X, d2, det_prev = X_next, d2_next, signe
+                sol_branche.append(X)
+                d2_branche.append(d2)   
+        except np.linalg.LinAlgError:
+            raison = f"Singularité Jacobienne (d2={d2:.4f})"
+            break
+    return sol_branche, d2_branche, raison
+
+
+def methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol, delta_s=0.1):
     if not os.path.exists("data/solutions.json"):
         runs_conv=approx_solution.multi_start(n_runs,N,tau, rho,epsilon, tol) ## enregistre ses solutions dans data/solutions.json
         if len(runs_conv)==0:
@@ -105,19 +173,16 @@ def methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol):
     tableau_sol_d2=[]
     n=len(sol_stock)
     for i in range(n):
-        X, d2 = sol_stock[i], params_stock[i][-1]
-        v_prev=None
-        sol, valeurs_d_2=[],[]
-        for _ in range(n_steps):
-            try:
-                with np.errstate(all="ignore"):
-                    X, d2, v_prev= find_next_x1_d2(X, d2, v_prev, epsilon, delta_s=0.1)
-                    if (X is not None and np.all(np.isfinite(X)) and approx_solution.is_positive(X)):
-                        sol.append(X)
-                        valeurs_d_2.append(d2)
-            except np.linalg.LinAlgError:
-                        break
-        tableau_sol_d2.append((sol, valeurs_d_2))
+        X_init, d2_init = sol_stock[i], params_stock[i][-1]
+        print(f"\n>>> [Branche {i+1}/{n}] Démarrage continuation | d2_init ="f" {d2_init:.4f}, tau = {X_init[-1]:.4f}")
+        sol_back, d2_back, raison_back = continuer_demi_branche(X_init, d2_init, direction=-1, n_steps=n_steps, epsilon=epsilon, delta_s=delta_s)
+        print(f"Fin d2 décroissants : {len(sol_back)} pts | Arrêt :"f" {raison_back}")
+        sol_fwd, d2_fwd, raison_fwd = continuer_demi_branche(X_init, d2_init, direction=+1, n_steps=n_steps, epsilon=epsilon, delta_s=delta_s)
+        print(f"Fin d2 croissants : {len(sol_fwd)} pts | Arrêt :"f" {raison_fwd}")
+        sol_globale = sol_back[::-1] + [X_init] + sol_fwd
+        d2_globale = d2_back[::-1] + [d2_init] + d2_fwd
+        tableau_sol_d2.append((sol_globale, d2_globale))
+        print(f"<<< [Branche {i+1}/{n}] Nbr de points : {len(sol_globale)} points sur d2"f" in [{min(d2_globale):.4f}, {max(d2_globale):.4f}]")
     return tableau_sol_d2
 
 
@@ -131,7 +196,7 @@ def main() :
     X = approx_solution.initialize(N,tau,rho)
     X_init = X.copy()  # newton modifie X en place
     n_runs=100
-    n_steps=20
+    n_steps=300
 
     tableau_sol_d2=methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol)
     plot.plot_all_bifurcation_branches(tableau_sol_d2)
@@ -140,12 +205,9 @@ def main() :
         sol, valeurs_d_2=tableau_sol_d2[i]
         if len(sol) > 0:
             #plot.plot_bifurcation_diagram(sol, valeurs_d_2)
-
-
             idx_echantillon = np.linspace(0, len(sol) - 1, min(6, len(sol)), dtype=int)
-            echantillon_runs = [(sol[i], sol[i]) for i in idx_echantillon]
+            #echantillon_runs = [(sol[i], sol[i]) for i in idx_echantillon]
             #plot.plot_coefficients(echantillon_runs)
-
 
 if __name__ == "__main__":
     main()
