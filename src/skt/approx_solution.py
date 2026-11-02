@@ -7,8 +7,8 @@ dans sa série de Fourier, on travaille dans l'espace l1"""
 import numpy as np
 import random 
 from skt.parameters import SKTParameters
-from skt import plot, utils
-from skt.newton import newton
+from skt import plot, utils, newton
+
 
 params = SKTParameters()
 a_1 = params.a1
@@ -67,7 +67,7 @@ def initialize(N, tau, rho):
         valeur /= rho **i
         coefs[i] = valeur 
     coefs[-1] = tau 
-    while not is_positive(coefs[:-1]) : 
+    while not is_positive(coefs[:]) : 
         coefs[0] += 0.5
     return coefs
 
@@ -81,7 +81,7 @@ def multi_start(n_runs, N, tau, rho, epsilon, tol):
         X_init = X.copy()
         try:
             with np.errstate(all="ignore"):
-                u = newton(H_DH, X, epsilon)
+                u = newton.newton(H_DH, X, epsilon, newton.norme_l1_nu_d2_fixe)
         except np.linalg.LinAlgError:
             u = None
         if (u is not None and np.all(np.isfinite(u)) and is_positive(u) and not is_u_constant(u, tol)): ## ajout optionnel si on veut des solutions non constantes

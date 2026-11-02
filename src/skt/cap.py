@@ -1,0 +1,153 @@
+""" Fichier propre avec les fonctions nécessaires à la réalisation de la cap """
+
+import numpy as np
+from skt import newton
+from skt import parameters
+from skt import utils
+from skt import approx_solution
+from skt import plot
+import os
+
+params = parameters.SKTParameters()
+a_1 = params.a1
+b_1 = params.b1
+c_1 = params.c1
+a_2 = params.a2 
+b_2 = params.b2
+c_2 = params.c2
+d_2=params.d2
+
+
+
+def norme_l1_nu_modes(v_modes, nu=1.0):
+    "On définit une norme qui calcule juste la norme des harmoniques"
+    K = len(v_modes)
+    if K == 0:
+        return 0.0
+    weights = np.ones(K)
+    if K > 1:
+        weights[1:] = 2.0 * (nu ** np.arange(1, K))
+    return float(np.sum(np.abs(v_modes) * weights))
+
+def eval_H_etendue(X):
+    "Evalue H en tenant compte des harmoniques >=N, renvoie la projection de H sur les N premières harmoniques et celle sur les harmoniques plus grandes que N"
+
+    N = len(X) - 1
+    v, tau = X[:-1], X[-1]
+    vv=utils.convol_non_tronque(v,v)
+    H,_=approx_solution.H_DH(X) ## H est de taille N+1
+    return H, -c_2*vv[N:]
+
+
+
+def approximate_DH_inv_finie(X):
+    "Calcule la partie finie de l'inverse approchée de DH en u=(v,tau)"
+    DH_approch=approx_solution.H_DH(X)[1]
+    return np.linalg.inv(DH_approch)
+
+def apply_DH_inv_infinie(X_queue, N_start):
+    """ Applique la partie infinie de l'inverse approchée de DH à X, en supposant que N est l'indice du premier mode de la queue"""
+    k = np.arange(N_start, N_start + len(X_queue))
+    return -X_queue/(d_2 * (np.pi * k) ** 2)
+
+def eval_Y(X_barre, nu=1.0):
+    H_n, H_queue =eval_H_etendue(X_barre)
+    N=len(X_barre)-1 ## Nombre de modes spatiau qui ne sont pas dans la queue
+    DH_inv_finie=approximate_DH_inv_finie(X_barre)
+    Part_n=np.matmul(DH_inv_finie, H_n )
+    Part_queue=apply_DH_inv_infinie(H_queue, N)
+    Part_lv=np.concatenate((Part_n[:-1], Part_queue))
+    Part_tau=Part_n[-1]
+    return norme_l1_nu_modes(Part_lv, nu) + abs(Part_tau)
+
+
+
+def eval_Z1(X_barre, nu=1.0):
+  v_barre, tau_barre = X_barre[:-1], X_barre[-1]
+  N = len(v_barre)
+
+  # Calculs des matrices projetées sur les n premières harmoniques
+  DH_N = approx_solution.H_DH(X_barre)[1]
+  A_N = np.linalg.inv(DH_N)
+
+  w_barre = utils.inverse(v_barre)
+  ww_barre = utils.convol(w_barre, w_barre)
+  www_barre = utils.convol(ww_barre, w_barre)
+  psi = -a_1 * ww_barre + 2.0 * b_1 * tau_barre * www_barre
+  dG_tau_coeff = -b_1 * ww_barre[0]
+
+  # Fonction B = I - A*DH(X_barre)
+  def apply_B(h_v, h_tau):
+    """ h est la perturbation qui se décompose sur X x R"""
+    len_h = len(h_v)
+    k_h = np.arange(len_h)
+
+    # Produit de convolution non tronqué v_bar * h_v
+    vh = (utils.convol_arbitraire(v_barre, h_v) if len_h > 0 else np.zeros(N))  # taille N + len_h - 1
+    len_f = max(N, len(vh))
+
+    f = np.zeros(len_f)
+    if len_h > 0:
+      f[:len_h] += -d_2 * (np.pi * k_h) ** 2 * h_v + a_2 * h_v # termes ne concernant que les len_h premières harmoniques
+    f[: len(vh)] -= 2.0 * c_2 * vh # termes dus au produit de convolution
+    f[0] -= b_2 * h_tau
+
+    # Évaluation scalaire de D_G
+    g = dG_tau_coeff * h_tau
+    if len_h > 0:
+      g += psi[0] * h_v[0]
+      if len_h > 1:
+        modes_max = min(len_h, len(psi))
+        g += 2.0 * np.dot(psi[1:modes_max], h_v[1:modes_max])
+
+    # Application de A = (A_N, A_infini)
+    low_vec = np.concatenate((f[:N], [g]))
+    w_low = A_N @ low_vec
+
+    tail_f = f[N:]
+    w_tail=apply_DH_inv_infinie(tail_f, N)
+
+    v_tilde = np.concatenate((w_low[:N], w_tail))
+    tau_tilde = w_low[-1]
+
+    # h - A(DH * h)
+    diff_v = -v_tilde
+    if len_h > 0:
+      diff_v[:len_h] += h_v
+    diff_tau = h_tau - tau_tilde
+
+    return norme_l1_nu_modes(diff_v, nu=nu) + abs(diff_tau)
+
+  # Colonne E_tau
+  norm_B_tau = apply_B(np.zeros(N), 1.0)  # xi_tau = 1
+
+  # Colonnes E_j pour j dans [0, 2N - 2]
+  max_spatial_col = 0.0
+  for j in range(2 * N - 1):
+    h_v = np.zeros(j + 1)
+    h_v[j] = 1.0
+    xi_j = 1.0 if j == 0 else 2.0 * (nu**j)
+
+    norm_col = apply_B(h_v, 0.0) / xi_j
+    if norm_col > max_spatial_col:
+      max_spatial_col = norm_col
+
+  # 4Majoration de la queue inspirée du papier de Maxime
+  maj_queue = (a_2 + 2.0 * c_2 * norme_l1_nu_modes(v_barre, nu=nu)) / (
+      d_2 * ((2 * N - 1) * np.pi) ** 2
+  )
+  Z1 = max(max_spatial_col, norm_B_tau, maj_queue)
+  return Z1
+
+def main():
+    sol, _ =utils.load_solutions()
+    x_barre=sol[0]
+    nu = 1.0  
+    y_val = eval_Y(x_barre, nu=nu)
+    z1_val = eval_Z1(x_barre, nu=nu)
+
+    print(f"Y  = {y_val:.4e}")
+    print(f"Z1 = {z1_val:.4e}")
+
+if __name__ == "__main__":
+    main()

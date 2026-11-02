@@ -66,7 +66,7 @@ def find_v0(D_H_d2, v_prev= None, direction=+1):
     
 
 
-def find_next_x1_d2(u, d2, v_prev, eps, direction=+1, delta_s=0.01, epsilon_branch = 1e-3, d2_min=1e-4):
+def find_next_x1_d2(u, d2, v_prev, eps, direction=+1, delta_s=0.001, d2_min=1e-4):
     # On ajoute la direction pour forcer à parcourir vers d2 tend vers 0
     if d2 <= d2_min and direction < 0:
         return None, None, None, None, None
@@ -88,7 +88,7 @@ def find_next_x1_d2(u, d2, v_prev, eps, direction=+1, delta_s=0.01, epsilon_bran
         H_d2 = np.concatenate(([g], H))
         return H_d2, DH
 
-    w1=newton.newton(H_DH_continuation, w_pred, eps)
+    w1=newton.newton(H_DH_continuation, w_pred, eps, newton.norme_l1_nu_d2_variable)
     if w1 is None or w1[-1] <= d2_min: 
         print("Pas de convergence Newton avec la méthode de continuation")
         return None, None, None, None, None

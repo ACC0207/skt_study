@@ -104,3 +104,25 @@ def convol(u,v) :
 def convol_non_tronque(u,v):
     return np.matmul(mul_operator_non_tronque(u), v)
 
+def convol_arbitraire(u, h):
+  """Convolution pour deux vecteurs de tailles quelconques.
+
+  Vecteur de sortie taille len(u) + len(h) - 1. Nécessaire si u et v ne sont pas de même dimension. 
+  """
+  Nu, Nh = len(u), len(h)
+  out_dim = Nu + Nh - 1
+
+  # m + j maximal vaut (out_dim - 1) + (Nh - 1) = out_dim + Nh - 2
+  # u_pad doit donc avoir une taille d'au moins out_dim + Nh
+  u_pad = np.zeros(out_dim + Nh)
+  u_pad[:Nu] = u
+
+  m = np.arange(out_dim)[:, None]  # Lignes : modes de sortie m
+  j = np.arange(Nh)[None, :]  # Colonnes : modes d'entrée j
+
+  T = u_pad[np.abs(m - j)]
+  H = u_pad[m + j]
+  H[:, 0] = 0.0  # Première colonne de Hankel nulle pour le mode constant
+
+  return (T + H) @ h
+
