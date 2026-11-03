@@ -11,6 +11,21 @@ def params_to_array(params):
         params.d2,
     ])
 
+def norme_l1_nu(u, nu=1) :  
+    N = len(u) - 1
+    weights = [1]  + [2*(nu **(j+1))for j in range(N)]
+    norme = 0 
+    for i in range(N+1):
+        norme += np.abs(u[i]) * weights[i]
+    return norme 
+
+def eval_cos_series(coefs, x):
+    """v(x) = c_0 + 2 * sum_{k>=1} c_k cos(k pi x)"""
+    v = coefs[0] * np.ones_like(x)
+    for k in range(1, len(coefs)):
+        v += 2 * coefs[k] * np.cos(k * np.pi * x)
+    return v
+
 def save_solutions(sol, valeurs_params, path="data/solutions.json", tol=0.02):
     """Ajoute au fichier les nouvelles solutions X = (v, tau) avec les paramètres pour lesquels elles ont été calculées"""
     donnees = []
