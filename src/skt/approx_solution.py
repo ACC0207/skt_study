@@ -129,17 +129,17 @@ def is_u_constant(u, tol):
 def main() : 
     epsilon = 1e-10
     comparaison_A_B_C()
-    N = 20
+    N = 50
     tol= 0.02 ## tolérance pour savoir si u est constante ou pas
     tau = 0.24
     rho = 1.5
-    n_runs=1000
+    n_runs=100
     X = initialize(N,tau,rho)
     X_init = X.copy()  # newton modifie X en place
 
     ## Calcul d'une solution approchée 
     runs_conv = multi_start(n_runs, N, tau, rho, epsilon, tol)
-        
+    
 
 if __name__ == "__main__":
     main()

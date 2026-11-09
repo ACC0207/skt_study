@@ -70,6 +70,7 @@ def branch_out(X, params, X_pred, params_pred, contraintes):
     _, DH_extended_prev = H_DH_extended(np.append(X_pred, params_pred), np.append(X_pred, params_pred), contraintes)
     
     det = np.linalg.det(DH_extended)
+    print(np.max(np.abs(DH_extended)))
     det_prev = np.linalg.det(DH_extended_prev)
     _, sigma, V = np.linalg.svd(DH) 
     sigma_n = sigma[-1]
@@ -162,13 +163,13 @@ def methode_avec_continuation(X_init, params_init, n_steps, epsilon, tol, delta_
 def main() : 
     epsilon = 1e-10
     approx_solution.comparaison_A_B_C()
-    N = 20
+    N = 100
     tol= 0.02 ## tolérance pour savoir si u est constante ou pas
     tau = 0.24
     rho = 1.3
     n_runs=200
     n_steps=50
-    delta_s=0.005
+    delta_s=0.01
 
     if not os.path.exists("data/solutions.json"):
         runs_conv=approx_solution.multi_start(n_runs,N,tau, rho,epsilon, tol) ## enregistre ses solutions dans data/solutions.json
