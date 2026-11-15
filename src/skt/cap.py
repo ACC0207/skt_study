@@ -143,23 +143,22 @@ def eval_Z2(X_barre, r_star, nu=1.0):
     ## Calcul de la norme d'opérateur de A 
     A_N = np.linalg.inv(approx_solution.H_DH(X_barre)[1])
     max_spatial_col = 0.0
-    for j in range(N - 1):
+    for j in range(N + 1):
         ksi_j = 1.0 if j == 0 else 2.0*(nu**j)
-        norm_col = norme_l1_nu_modes(A_N[:,j], nu=nu) / ksi_j + np.asb(tau) 
+        norm_col = norme_l1_nu_modes(A_N[:N,j], nu=nu) / ksi_j + np.abs(A_N[-1, j]) 
         max_spatial_col = max(max_spatial_col,norm_col)
 
-    norme_A = max( max_spatial_col, 1/((np.pi*(N-1))**2))
-    norme_v = norme_l1_nu_modes(v, nu=nu)
+    norme_A = max( max_spatial_col, 1/((np.pi*(N))**2))
     w = utils.inverse(v)
     norme_w = norme_l1_nu_modes(w, nu=nu)
     
     q = r_star * norme_w
     term_F = 2.0 * c_2
     term_w2 = (a_1 + b_1) * (norme_w)**3 * (2.0 - q) / ((1.0 - q) ** 2)
-    term_w3 = (2.0* b_1* abs(tau) * (norme_w)**4 * (3.0 - 3.0 * q + q2)/ ((1.0 - q) ** 3))
+    term_w3 = (2.0* b_1* abs(tau) * (norme_w)**4 * (3.0 - 3.0 * q + q**2)/ ((1.0 - q) ** 3))
     term_dtau = 2.0 * b_1 * (norme_w)**3 / ((1.0 - q) ** 3)
     lipschitz_factor = term_F + term_w2 + term_w3 + term_dtau
-    return norme_A*lipchitz_factor
+    return norme_A*lipschitz_factor
 
 def r_min(y,z1,z2):
    return (1-z1 - np.sqrt((1-z1)**2-2*y*z2))/z2
