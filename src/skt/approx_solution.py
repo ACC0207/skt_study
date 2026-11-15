@@ -95,14 +95,12 @@ def multi_start(n_runs, N, tau, rho, epsilon, tol):
     plot.plot_runs(runs_conv)
     return runs_conv
 
-def is_positive(u) : 
+
+def is_positive(u, n_pts=500):
     """Test de positivité de la série tronquée sur 0,1
     """
-    x = np.linspace(0, 1, 500)
-    for abs in x : 
-        if utils.eval_cos_series(u[:-1], abs) <= 0 :
-            return False 
-    return True 
+    x = np.linspace(0.0, 1.0, n_pts)
+    return bool(np.all(utils.eval_cos_series(u[:-1], x) > 0))
 
 def A_B_C():
     """Calcul les grandeurs A=a_1/a_2, B=b_1/b_2 et C=c_1/c_2
@@ -125,6 +123,20 @@ def is_u_constant(u, tol):
     for i in range(1,N):
         if abs(u[i]) >tol : return False
     return True
+
+def upgrade_to_N(N_target, epsilon=1e-12):
+    """Étends les solutions trouvées en des fonctions de N_target harmoniques"""
+    sol_old, params_old = utils.load_solutions()
+    sol_new, params_new = [], []
+    for X, p in zip(sol_old, params_old):
+        X_pad = np.append(np.pad(X[:-1], (0, N_target - len(X[:-1]))), X[-1])
+        X_conv = newton.newton(H_DH, X_pad, epsilon, newton.norme_l1_nu_d2_fixe)
+        if X_conv is not None and np.all(np.isfinite(X_conv)):
+            sol_new.append(X_conv)
+            params_new.append(p)
+    utils.clear_solutions()
+    utils.save_solutions(sol_new, params_new)
+    return sol_new, params_new
 
 def main() : 
     epsilon = 1e-10

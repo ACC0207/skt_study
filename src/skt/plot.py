@@ -137,6 +137,7 @@ def viz_solutions(sol, val_d2):
     fig.tight_layout()
     plt.show()
 
+
 def plot_bifurcation_diagram(sol_branchs, params_branchs):
     """Trace le diagramme de bifurcation : coefficient v_0 (moyenne de v) en fonction de d2.
     Accepte une liste de branches (continuation_all_params) ou une seule branche (continuation_d2),
@@ -162,6 +163,7 @@ def plot_bifurcation_diagram(sol_branchs, params_branchs):
     fig.tight_layout()
     plt.show()
 
+
 def plot_all_bifurcation_branches(tableau_sol_d2):
   fig, ax = plt.subplots(figsize=(7, 4.5))
   for idx, (sol, d2) in enumerate(tableau_sol_d2, start=1):
@@ -175,3 +177,152 @@ def plot_all_bifurcation_branches(tableau_sol_d2):
   ax.legend(frameon=False, fontsize=8, loc="best")
   plt.tight_layout()
   plt.show()
+
+def plot_complete_bifurcation_analysis(tableau_sol_d2, params=None):
+    """Dashboard 4 panneaux avec classification des régimes Lou-Ni-Yotsutani et légende dégagée."""
+    x_grid = np.linspace(0.0, 1.0, 400)
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9))
+    ax_v0, ax_tau, ax_vmin, ax_prof = axes.flat
+
+    for idx, (sol, d2) in enumerate(tableau_sol_d2, start=1):
+        if len(sol) == 0:
+            continue
+        s = np.asarray(sol)
+        d2_arr = np.asarray(d2)
+        branch_label = f"B{idx} — {classify_branch_mode(s)}"
+
+        v0_vals = s[:, 0] + 2.0 * np.sum(s[:, 1:-1], axis=1)
+        tau_vals = s[:, -1]
+        k = np.arange(1, s.shape[1] - 1)
+        cos_matrix = np.cos(np.outer(k * np.pi, x_grid))
+        v_x_all = s[:, [0]] + 2.0 * (s[:, 1:-1] @ cos_matrix)
+        vmin_vals = np.min(v_x_all, axis=1)
+
+        (line,) = ax_v0.plot(d2_arr, v0_vals, "-", lw=1.6, label=branch_label)
+        color = line.get_color()
+        ax_tau.plot(d2_arr, tau_vals, "-", lw=1.6, color=color)
+        ax_vmin.plot(d2_arr, vmin_vals, "-", lw=1.6, color=color)
+
+        # Sélection des points physiquement admissibles (v > 0 et tau > 0)
+        pos_idx = np.where((vmin_vals > 0.0) & (tau_vals > 0.0))[0]
+
+        if len(pos_idx) > 0 and "v'(0)>0" in branch_label:
+            # Point à d2 minimal (régime de couche limite / spike)
+            # Échantillonnage à 40% de l'intervalle d'existence positif de chaque mode
+            d2_mid = 0.4 * np.max(d2_arr[pos_idx])
+            targets = [pos_idx[np.argmin(np.abs(d2_arr[pos_idx] - d2_mid))]]
+            # Pour le Mode 1, on ajoute aussi la couche limite d2 -> 0
+            if "Mode 1" in branch_label:
+                targets.append(pos_idx[np.argmin(d2_arr[pos_idx])])
+
+            for k_t, t_idx in enumerate(targets):
+                ls = "-" if k_t == 0 else "--"
+                for ax_curr, y_arr in [
+                    (ax_v0, v0_vals),
+                    (ax_tau, tau_vals),
+                    (ax_vmin, vmin_vals),
+                ]:
+                    ax_curr.plot(d2_arr[t_idx], y_arr[t_idx], "ko", ms=5)
+                ax_prof.plot(
+                    x_grid,
+                    v_x_all[t_idx],
+                    ls=ls,
+                    color=color,
+                    lw=1.8,
+                    label=(
+                        rf"B{idx} ($d_2={d2_arr[t_idx]:.4f}$,"
+                        rf" $\tau={tau_vals[t_idx]:.3f}$)"
+                    ),
+                )
+
+    if params is not None:
+        fig.suptitle(
+            get_lou_ni_regime_label(params), fontsize=11, fontweight="bold", y=0.99
+        )
+
+    ax_v0.axhline(0, color="black", ls=":", lw=0.8)
+    ax_v0.set(
+        xlabel=r"$d_2$", ylabel=r"$v(0)$", title=r"Bifurcation : $v(0)$ vs $d_2$"
+    )
+    ax_v0.legend(frameon=False, fontsize=8, loc="upper right")
+
+    ax_tau.axhline(0, color="black", ls=":", lw=0.8)
+    ax_tau.set(
+        xlabel=r"$d_2$",
+        ylabel=r"$\tau$",
+        title=r"Évolution du couplage $\tau$ vs $d_2$",
+    )
+
+    ax_vmin.axhline(0, color="crimson", ls="--", lw=1.0, label=r"Seuil $v_{\min}=0$")
+    ax_vmin.set(
+        xlabel=r"$d_2$",
+        ylabel=r"$\min_{x \in [0,1]} v(x)$",
+        title=r"Positivité globale de $v(x)$",
+    )
+    ax_vmin.legend(frameon=False, fontsize=8, loc="lower left")
+
+    ax_prof.axhline(0, color="crimson", ls="--", lw=0.8)
+    ax_prof.set(
+        xlabel=r"$x$",
+        ylabel=r"$v(x)$",
+        xlim=(0, 1),
+        title=r"Profils $v(x)$ : couches limites ($d_2 \to 0$) et régime intermédiaire",
+    )
+    ax_prof.legend(
+        bbox_to_anchor=(1.02, 1.0), loc="upper left", frameon=False, fontsize=8
+    )
+
+    for ax in axes.flat:
+        ax.grid(True, alpha=0.3)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+
+    fig.tight_layout()
+    plt.show()
+
+def get_lou_ni_regime_label(params):
+    A, B, C = (
+        params.a1 / params.a2,
+        params.b1 / params.b2,
+        params.c1 / params.c2,
+    )
+    d2_crit = params.a2 / (np.pi**2)
+
+    if B < C:
+        regime = f"Strong competition (B={B:.2f} < C={C:.2f})"
+        if A <= B:
+            cas = "A <= B"
+        elif A < (B + C) / 2:
+            cas = "B < A < (B+C)/2"
+        elif A < (B + 3 * C) / 4:
+            cas = "(B+C)/2 <= A < (B+3C)/4"
+        else:
+            cas = "A >= (B+3C)/4"
+    elif B > C:
+        regime = f"Weak competition (B={B:.2f} > C={C:.2f})"
+        if A <= (B + 3 * C) / 4:
+            cas = "A <= (B+3C)/4"
+        elif A <= (B + C) / 2:
+            cas = "(B+3C)/4 < A <= (B+C)/2"
+        elif A < B:
+            cas = "(B+C)/2 < A < B"
+        else:
+            cas = "A >= B"
+    else:
+        regime = f"Degenerate case (B=C={B:.2f})"
+        cas = ""
+
+    return f"{regime} | A={A:.2f} ({cas}) | a2/pi^2 = {d2_crit:.4f}"
+
+
+def classify_branch_mode(sol_branch):
+    """Détermine le mode k en comptant les oscillations autour de la moyenne près de l'extinction."""
+    s = np.asarray(sol_branch)
+    # On se place à 75% de la branche (régime lisse loin de la couche limite d2 -> 0)
+    u_ref = s[int(0.75 * len(s)), :-1]
+    x = np.linspace(0.0, 1.0, 500)
+    v_x = utils.eval_cos_series(u_ref, x)
+    # Nombre de fois où v(x) traverse sa moyenne v_0 = u_ref[0]
+    mode_k = int(np.sum(np.diff(np.sign(v_x - u_ref[0])) != 0))
+    sens = "v'(0)>0" if v_x[10] > v_x[0] else "v'(0)<0"
+    return f"Mode {max(1, mode_k)} ({sens})"
