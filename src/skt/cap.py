@@ -145,10 +145,10 @@ def eval_Z2(X_barre, r_star, nu=1.0):
     max_spatial_col = 0.0
     for j in range(N - 1):
         ksi_j = 1.0 if j == 0 else 2.0*(nu**j)
-        norm_col = norme_l1_nu_modes(A_N[j], nu=nu) / ksi_j
+        norm_col = norme_l1_nu_modes(A_N[:,j], nu=nu) / ksi_j
         max_spatial_col = max(max_spatial_col,norm_col)
 
-    norme_A = max( max_spatial_col, 1/(np.pi*(2*N-1)**2))
+    norme_A = max( max_spatial_col, 1/((np.pi*(N-1))**2))
     norme_v = norme_l1_nu_modes(v, nu=nu)
     w = utils.inverse(v)
     norme_w = norme_l1_nu_modes(w, nu=nu)
