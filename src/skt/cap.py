@@ -152,10 +152,13 @@ def eval_Z2(X_barre, r_star, nu=1.0):
     norme_v = norme_l1_nu_modes(v, nu=nu)
     w = utils.inverse(v)
     norme_w = norme_l1_nu_modes(w, nu=nu)
-
-    lipchitz_factor = d_2 * (np.pi*(N-1))**2 + 2*c_2  
-    + (a_1 + b_1)* norme_v**2*(2*norme_v + r_star)/(1 - norme_w**2 * r_star)
-    + (2*b_1*tau)* norme_v**3*(7*norme_v**2 + 5*norme_v*r_star + r_star**2)/(1-norme_w**3*r_star)
+    
+    q = r_star * norme_w
+    term_F = 2.0 * c_2
+    term_w2 = (a_1 + b_1) * (norme_w)**3 * (2.0 - q) / ((1.0 - q) ** 2)
+    term_w3 = (2.0* b_1* abs(tau) * (norme_w)**4 * (3.0 - 3.0 * q + q2)/ ((1.0 - q) ** 3))
+    term_dtau = 2.0 * b_1 * (norme_w)**3 / ((1.0 - q) ** 3)
+    lipschitz_factor = term_F + term_w2 + term_w3 + term_dtau
     return norme_A*lipchitz_factor
 
 def r_min(y,z1,z2):
