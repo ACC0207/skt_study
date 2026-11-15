@@ -8,14 +8,12 @@ from skt import approx_solution
 from skt import plot
 import os
 
-params = parameters.SKTParameters()
-a_1 = params.a1
-b_1 = params.b1
-c_1 = params.c1
-a_2 = params.a2 
-b_2 = params.b2
-c_2 = params.c2
-d_2=params.d2
+from skt.continuation_all_params import H_DH_params_dynamique
+
+def H_DH(X, p):
+    "H et DH (par rapport à X=(v,tau) seulement) pour les paramètres p = (a1, b1, c1, a2, b2, c2, d2)"
+    H, DH = H_DH_params_dynamique(X, p)
+    return H, DH[:, :len(X)]
 
 def norme_l1_nu_modes(v_modes, nu=1.0):
     "On définit une norme qui calcule juste la norme des harmoniques"
@@ -27,43 +25,45 @@ def norme_l1_nu_modes(v_modes, nu=1.0):
         weights[1:] = 2.0 * (nu ** np.arange(1, K))
     return float(np.sum(np.abs(v_modes) * weights))
 
-def eval_H_etendue(X):
+def eval_H_etendue(X, p):
     "Evalue H en tenant compte des harmoniques >=N, renvoie la projection de H sur les N premières harmoniques et celle sur les harmoniques plus grandes que N"
 
     N = len(X) - 1
     v, tau = X[:-1], X[-1]
+    c_2 = p[5]
     vv=utils.convol_non_tronque(v,v)
-    H,_=approx_solution.H_DH(X) ## H est de taille N+1
+    H,_=H_DH(X, p) ## H est de taille N+1
     return H, -c_2*vv[N:]
 
 
-def approximate_DH_inv_finie(X):
+def approximate_DH_inv_finie(X, p):
     "Calcule la partie finie de l'inverse approchée de DH en u=(v,tau)"
-    DH_approch=approx_solution.H_DH(X)[1]
+    DH_approch=H_DH(X, p)[1]
     return np.linalg.inv(DH_approch)
 
-def apply_DH_inv_infinie(X_queue, N_start):
+def apply_DH_inv_infinie(X_queue, N_start, d_2):
     """ Applique la partie infinie de l'inverse approchée de DH à X, en supposant que N est l'indice du premier mode de la queue"""
     k = np.arange(N_start, N_start + len(X_queue))
     return -X_queue/(d_2 * (np.pi * k) ** 2)
 
-def eval_Y(X_barre, nu=1.0):
-    H_n, H_queue =eval_H_etendue(X_barre)
+def eval_Y(X_barre, p, nu=1.0):
+    H_n, H_queue =eval_H_etendue(X_barre, p)
     N=len(X_barre)-1 ## Nombre de modes spatiau qui ne sont pas dans la queue
-    DH_inv_finie=approximate_DH_inv_finie(X_barre)
+    DH_inv_finie=approximate_DH_inv_finie(X_barre, p)
     Part_n=np.matmul(DH_inv_finie, H_n )
-    Part_queue=apply_DH_inv_infinie(H_queue, N)
+    Part_queue=apply_DH_inv_infinie(H_queue, N, p[6])
     Part_lv=np.concatenate((Part_n[:-1], Part_queue))
     Part_tau=Part_n[-1]
     return norme_l1_nu_modes(Part_lv, nu) + abs(Part_tau)
 
 
-def eval_Z1(X_barre, nu=1.0):
+def eval_Z1(X_barre, p, nu=1.0):
+  a_1, b_1, c_1, a_2, b_2, c_2, d_2 = p
   v_barre, tau_barre = X_barre[:-1], X_barre[-1]
   N = len(v_barre)
 
   # Calculs des matrices projetées sur les n premières harmoniques
-  DH_N = approx_solution.H_DH(X_barre)[1]
+  DH_N = H_DH(X_barre, p)[1]
   A_N = np.linalg.inv(DH_N)
 
   w_barre = utils.inverse(v_barre)
@@ -101,7 +101,7 @@ def eval_Z1(X_barre, nu=1.0):
     w_low = A_N @ low_vec
 
     tail_f = f[N:]
-    w_tail=apply_DH_inv_infinie(tail_f, N)
+    w_tail=apply_DH_inv_infinie(tail_f, N, d_2)
 
     v_tilde = np.concatenate((w_low[:N], w_tail))
     tau_tilde = w_low[-1]
@@ -136,16 +136,17 @@ def eval_Z1(X_barre, nu=1.0):
   return Z1
 
 
-def eval_Z2(X_barre, r_star, nu=1.0):
+def eval_Z2(X_barre, p, r_star, nu=1.0):
+    a_1, b_1, c_1, a_2, b_2, c_2, d_2 = p
     v, tau = X_barre[:-1], X_barre[-1]
     N = len(v)
 
     ## Calcul de la norme d'opérateur de A 
-    A_N = np.linalg.inv(approx_solution.H_DH(X_barre)[1])
+    A_N = np.linalg.inv(H_DH(X_barre, p)[1])
     max_spatial_col = 0.0
     for j in range(N - 1):
         ksi_j = 1.0 if j == 0 else 2.0*(nu**j)
-        norm_col = norme_l1_nu_modes(A_N[:,j], nu=nu) / ksi_j + np.asb(tau) 
+        norm_col = norme_l1_nu_modes(A_N[:,j], nu=nu) / ksi_j + abs(tau) 
         max_spatial_col = max(max_spatial_col,norm_col)
 
     norme_A = max( max_spatial_col, 1/((np.pi*(N-1))**2))
@@ -156,29 +157,29 @@ def eval_Z2(X_barre, r_star, nu=1.0):
     q = r_star * norme_w
     term_F = 2.0 * c_2
     term_w2 = (a_1 + b_1) * (norme_w)**3 * (2.0 - q) / ((1.0 - q) ** 2)
-    term_w3 = (2.0* b_1* abs(tau) * (norme_w)**4 * (3.0 - 3.0 * q + q2)/ ((1.0 - q) ** 3))
+    term_w3 = (2.0* b_1* abs(tau) * (norme_w)**4 * (3.0 - 3.0 * q + q**2)/ ((1.0 - q) ** 3))
     term_dtau = 2.0 * b_1 * (norme_w)**3 / ((1.0 - q) ** 3)
     lipschitz_factor = term_F + term_w2 + term_w3 + term_dtau
-    return norme_A*lipchitz_factor
+    return norme_A*lipschitz_factor
 
 def r_min(y,z1,z2):
    return (1-z1 - np.sqrt((1-z1)**2-2*y*z2))/z2
 
 def main():
-    sol, _ =utils.load_solutions()
+    sol, params =utils.load_solutions()
     nu = 1.0  
     r_star = 10e-5
 
-    for x_barre in sol :  
-        y_val = eval_Y(x_barre, nu=nu)
-        z1_val = eval_Z1(x_barre, nu=nu)
-        z2_val = eval_Z2(x_barre, r_star, nu=nu)
+    for x_barre, p in zip(sol, params) :  
+        y_val = eval_Y(x_barre, p, nu=nu)
+        z1_val = eval_Z1(x_barre, p, nu=nu)
+        z2_val = eval_Z2(x_barre, p, r_star, nu=nu)
         r = r_min(y_val, z1_val, z2_val)
         print(f"Y  = {y_val:.4e}")
         print(f"Z1 = {z1_val:.4e}")
         print(f"Z2 = {z2_val:.4e}")
 
-        if z1_val < 1 and y_val*z2_val < (1-z1_val)**2 : 
+        if z1_val < 1 and 2*y_val*z2_val < (1-z1_val)**2 : 
             print(f"There exist an exact solution to the system in the ball of radius {r} around {x_barre}")
         else: 
             print(f"The theorem is not applicable")

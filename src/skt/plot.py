@@ -175,3 +175,54 @@ def plot_all_bifurcation_branches(tableau_sol_d2):
   ax.legend(frameon=False, fontsize=8, loc="best")
   plt.tight_layout()
   plt.show()
+
+
+def plot_sol_cap(X, y, z1, z2, r_star, applicable, r=None):
+    """Trace la solution approchée X = (v, tau), les bornes Y, Z1, Z2 et le résultat de la CAP.
+    Si le théorème s'applique, la boule de rayon r_star autour de X est représentée :
+    comme ||.||_{l1_nu} (nu >= 1) majore la norme infinie, toute fonction de la boule
+    reste dans la bande v_barre(x) +- r_star (et tau dans [tau_barre - r_star, tau_barre + r_star])."""
+    x = np.linspace(0, 1, 500)
+    v_x = utils.eval_cos_series(X[:-1], x)
+    tau = X[-1]
+
+    fig, (ax, ax_zoom) = plt.subplots(1, 2, figsize=(12, 4.5))
+    ax.plot(x, v_x, color="tab:blue", lw=2.5, label=rf"$\bar v$ ($\bar\tau$ = {tau:.4f})")
+    if applicable:
+        ax.fill_between(x, v_x - r_star, v_x + r_star, color="tab:green", alpha=0.3,
+                        label=rf"boule de rayon $r_*$ = {r_star:.1e}")
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("$x$")
+    ax.set_ylabel("$v(x)$")
+    ax.set_title("Solution approchée")
+    ax.grid(alpha=0.3)
+    ax.legend(frameon=False)
+
+    ## zoom sur l'écart v - v_barre, la bande serait invisible à l'échelle de v
+    if applicable:
+        ax_zoom.fill_between(x, -r_star, r_star, color="tab:green", alpha=0.3, label=r"$\pm r_*$")
+        if r is not None and np.isfinite(r):
+            ax_zoom.fill_between(x, -r, r, color="tab:orange", alpha=0.6,
+                                 label=rf"$\pm r_{{min}}$ = {r:.1e}")
+        ax_zoom.axhline(0, color="tab:blue", lw=2, label=r"$\bar v$")
+        ax_zoom.set_ylim(-1.5 * r_star, 1.5 * r_star)
+        ax_zoom.set_ylabel(r"$v(x) - \bar v(x)$")
+        ax_zoom.set_title("Zoom : où se trouve la vraie solution")
+        ax_zoom.legend(frameon=False, loc="upper right")
+    else:
+        ax_zoom.text(0.5, 0.5, "Théorème non applicable", ha="center", va="center",
+                     fontsize=14, color="tab:red", transform=ax_zoom.transAxes)
+        ax_zoom.set_yticks([])
+    ax_zoom.set_xlim(0, 1)
+    ax_zoom.set_xlabel("$x$")
+    ax_zoom.grid(alpha=0.3)
+
+    verdict = "s'applique" if applicable else "ne s'applique pas"
+    texte = f"Y  = {y:.3e}\nZ1 = {z1:.3e}\nZ2 = {z2:.3e}\nthéorème : {verdict}"
+    ax.text(0.02, 0.02, texte, transform=ax.transAxes, family="monospace", fontsize=9,
+            va="bottom", bbox=dict(facecolor="white", alpha=0.8, edgecolor="gray"))
+    for a in (ax, ax_zoom):
+        for side in ("top", "right"):
+            a.spines[side].set_visible(False)
+    fig.tight_layout()
+    plt.show()
