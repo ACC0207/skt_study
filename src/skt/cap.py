@@ -17,8 +17,6 @@ b_2 = params.b2
 c_2 = params.c2
 d_2=params.d2
 
-
-
 def norme_l1_nu_modes(v_modes, nu=1.0):
     "On définit une norme qui calcule juste la norme des harmoniques"
     K = len(v_modes)
@@ -37,7 +35,6 @@ def eval_H_etendue(X):
     vv=utils.convol_non_tronque(v,v)
     H,_=approx_solution.H_DH(X) ## H est de taille N+1
     return H, -c_2*vv[N:]
-
 
 
 def approximate_DH_inv_finie(X):
@@ -59,7 +56,6 @@ def eval_Y(X_barre, nu=1.0):
     Part_lv=np.concatenate((Part_n[:-1], Part_queue))
     Part_tau=Part_n[-1]
     return norme_l1_nu_modes(Part_lv, nu) + abs(Part_tau)
-
 
 
 def eval_Z1(X_barre, nu=1.0):
@@ -132,22 +128,60 @@ def eval_Z1(X_barre, nu=1.0):
     if norm_col > max_spatial_col:
       max_spatial_col = norm_col
 
-  # 4Majoration de la queue inspirée du papier de Maxime
+  # Majoration de la queue inspirée du papier de Maxime
   maj_queue = (a_2 + 2.0 * c_2 * norme_l1_nu_modes(v_barre, nu=nu)) / (
       d_2 * ((2 * N - 1) * np.pi) ** 2
   )
   Z1 = max(max_spatial_col, norm_B_tau, maj_queue)
   return Z1
 
+
+def eval_Z2(X_barre, r_star, nu=1.0):
+    v, tau = X_barre[:-1], X_barre[-1]
+    N = len(v)
+
+    ## Calcul de la norme d'opérateur de A 
+    A_N = np.linalg.inv(approx_solution.H_DH(X_barre)[1])
+    max_spatial_col = 0.0
+    for j in range(N - 1):
+        ksi_j = 1.0 if j == 0 else 2.0*(nu**j)
+        norm_col = norme_l1_nu_modes(A_N[:,j], nu=nu) / ksi_j + np.asb(tau) 
+        max_spatial_col = max(max_spatial_col,norm_col)
+
+    norme_A = max( max_spatial_col, 1/((np.pi*(N-1))**2))
+    norme_v = norme_l1_nu_modes(v, nu=nu)
+    w = utils.inverse(v)
+    norme_w = norme_l1_nu_modes(w, nu=nu)
+    
+    q = r_star * norme_w
+    term_F = 2.0 * c_2
+    term_w2 = (a_1 + b_1) * (norme_w)**3 * (2.0 - q) / ((1.0 - q) ** 2)
+    term_w3 = (2.0* b_1* abs(tau) * (norme_w)**4 * (3.0 - 3.0 * q + q2)/ ((1.0 - q) ** 3))
+    term_dtau = 2.0 * b_1 * (norme_w)**3 / ((1.0 - q) ** 3)
+    lipschitz_factor = term_F + term_w2 + term_w3 + term_dtau
+    return norme_A*lipchitz_factor
+
+def r_min(y,z1,z2):
+   return (1-z1 - np.sqrt((1-z1)**2-2*y*z2))/z2
+
 def main():
     sol, _ =utils.load_solutions()
-    x_barre=sol[0]
     nu = 1.0  
-    y_val = eval_Y(x_barre, nu=nu)
-    z1_val = eval_Z1(x_barre, nu=nu)
+    r_star = 10e-5
 
-    print(f"Y  = {y_val:.4e}")
-    print(f"Z1 = {z1_val:.4e}")
+    for x_barre in sol :  
+        y_val = eval_Y(x_barre, nu=nu)
+        z1_val = eval_Z1(x_barre, nu=nu)
+        z2_val = eval_Z2(x_barre, r_star, nu=nu)
+        r = r_min(y_val, z1_val, z2_val)
+        print(f"Y  = {y_val:.4e}")
+        print(f"Z1 = {z1_val:.4e}")
+        print(f"Z2 = {z2_val:.4e}")
+
+        if z1_val < 1 and y_val*z2_val < (1-z1_val)**2 : 
+            print(f"There exist an exact solution to the system in the ball of radius {r} around {x_barre}")
+        else: 
+            print(f"The theorem is not applicable")
 
 if __name__ == "__main__":
     main()

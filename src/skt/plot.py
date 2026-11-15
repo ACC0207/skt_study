@@ -1,13 +1,6 @@
 import numpy as np 
 import matplotlib.pyplot as plt
-
-
-def eval_cos_series(coefs, x):
-    """v(x) = c_0 + 2 * sum_{k>=1} c_k cos(k pi x)"""
-    v = coefs[0] * np.ones_like(x)
-    for k in range(1, len(coefs)):
-        v += 2 * coefs[k] * np.cos(k * np.pi * x)
-    return v
+from skt import utils 
 
 def plot_solution(X_init, X_sol=None, ax=None):
     """Trace la fonction initiale (coeffs de initialize) et la solution si elle existe"""
@@ -15,10 +8,10 @@ def plot_solution(X_init, X_sol=None, ax=None):
     show = ax is None
     if show:
         fig, ax = plt.subplots(figsize=(8, 4.5))
-    ax.plot(x, eval_cos_series(X_init[:-1], x), "--", color="tab:gray", lw=2,
+    ax.plot(x, utils.eval_cos_series(X_init[:-1], x), "--", color="tab:gray", lw=2,
             label=rf"initialisation ($\tau$ = {X_init[-1]:.3f})")
     if X_sol is not None and np.all(np.isfinite(X_sol)):
-        ax.plot(x, eval_cos_series(X_sol[:-1], x), color="tab:blue", lw=2.5,
+        ax.plot(x, utils.eval_cos_series(X_sol[:-1], x), color="tab:blue", lw=2.5,
                 label=rf"solution Newton ($\tau$ = {X_sol[-1]:.3f})")
     ax.axhline(0, color="black", lw=0.8)
     ax.set_xlim(0, 1)
@@ -97,72 +90,74 @@ def plot_coefficients(runs_conv):
     plt.tight_layout()
     plt.show()
 
-
-def plot_bifurcation_diagram(sol, valeurs_d_2):
-    """Trace le diagramme de bifurcation et quelques profils v(x) le long de la branche.
-    valeurs_d_2 : soit la liste des d_2, soit la liste des 7 paramètres (a1,b1,c1,a2,b2,c2,d2) à chaque pas,
-    auquel cas on trace l'évolution de chaque paramètre au lieu de l'amplitude.
-    """
-    if len(sol) == 0:
-        print("Aucune solution le long de la branche à tracer.")
-        return
-
+def variation_des_paramètres(sol, params):
     sol = np.array(sol)
-    valeurs = np.array(valeurs_d_2)
-    tous_les_params = valeurs.ndim == 2
-    d2_vals = valeurs[:, -1] if tous_les_params else valeurs
-    amplitudes = np.array([np.linalg.norm(u[1:-1]) for u in sol])
+    valeurs = np.array(params)
+    fig, ax1 = plt.subplots(1,1 , figsize=(12, 4.5))
 
+    noms = ["a_1", "b_1", "c_1", "a_2", "b_2", "c_2", "d_2"]
+    pas = np.arange(len(sol))
+    for k, nom in enumerate(noms):
+        ax1.plot(pas, valeurs[:, k] - valeurs[0, k], lw=1.5, label=rf"${nom}$")
+    ax1.axhline(0, color="black", lw=0.6, alpha=0.5)
+    ax1.set_xlabel("Pas de continuation", fontsize=11)
+    ax1.set_ylabel("Variation du paramètre depuis le départ", fontsize=11)
+    ax1.set_title("Évolution des paramètres", fontsize=12)
+    ax1.legend(frameon=False, fontsize=8, ncol=2, loc="best")
+    
+    fig.tight_layout()
+    plt.show()
+
+def d2_de(p):
+    """d2 à partir soit de la valeur de d2 (continuation_d2), soit des 7 paramètres (continuation_all_params)"""
+    return p[-1] if np.ndim(p) > 0 else p
+
+def viz_solutions(sol, val_d2):
+    """Trace quelques profils v(x) le long d'une branche. val_d2 : liste de d2 ou liste des 7 paramètres"""
     x_grid = np.linspace(0.0, 1.0, 300)
     idx_samples = np.linspace(0, len(sol) - 1, min(5, len(sol)), dtype=int)
     colors = plt.cm.viridis(np.linspace(0, 1, len(idx_samples)))
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5))
-
-    if tous_les_params:
-        noms = ["a_1", "b_1", "c_1", "a_2", "b_2", "c_2", "d_2"]
-        pas = np.arange(len(sol))
-        for k, nom in enumerate(noms):
-            ax1.plot(pas, valeurs[:, k] - valeurs[0, k], lw=1.5, label=rf"${nom}$")
-        ax1.axhline(0, color="black", lw=0.6, alpha=0.5)
-        ax1.set_xlabel("Pas de continuation", fontsize=11)
-        ax1.set_ylabel("Variation du paramètre depuis le départ", fontsize=11)
-        ax1.set_title("Évolution des paramètres", fontsize=12)
-        ax1.legend(frameon=False, fontsize=8, ncol=2, loc="best")
-    else:
-        ax1.plot(d2_vals, amplitudes, "o-", color="navy", markersize=3, lw=1.2)
-        ax1.set_xlabel(r"Paramètre $d_2$", fontsize=11)
-        ax1.set_ylabel(
-            r"Amplitude $\|\hat{\mathbf{v}}_{\perp}\|_{2}$", fontsize=11
-        )
-        ax1.set_title("Diagramme de bifurcation ", fontsize=12)
-    ax1.grid(True, linestyle="--", alpha=0.4)
-    for side in ("top", "right"):
-        ax1.spines[side].set_visible(False)
-
+    fig, ax = plt.subplots(1,1 , figsize=(12, 4.5))
+    d2_vals= np.array([d2_de(p) for p in val_d2])
     for idx, col in zip(idx_samples, colors):
         v_coeffs = sol[idx][:-1]
-        v_x = eval_cos_series(v_coeffs, x_grid)
-        ax2.plot(
-            x_grid,
-            v_x,
-            color=col,
-            lw=1.5,
-            label=rf"$d_2={d2_vals[idx]:.3f}$ ($\tau={sol[idx][-1]:.2f}$)",
-        )
+        v_x = utils.eval_cos_series(v_coeffs, x_grid)
+        ax.plot(x_grid, v_x, color=col, lw=1.5, label=rf"$d_2={d2_vals[idx]:.3f}$ ($\tau={sol[idx][-1]:.2f}$)")
 
-    ax2.axhline(0, color="black", lw=0.6, alpha=0.5)
-    ax2.set_xlim(0, 1)
-    ax2.set_xlabel("$x$", fontsize=11)
-    ax2.set_ylabel("$v(x)$", fontsize=11)
-    ax2.set_title("Courbe v(x)", fontsize=12)
-    ax2.legend(frameon=False, fontsize=8, loc="best")
-    ax2.grid(True, linestyle="--", alpha=0.4)
+    ax.axhline(0, color="black", lw=0.6, alpha=0.5)
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("$x$", fontsize=11)
+    ax.set_ylabel("$v(x)$", fontsize=11)
+    ax.set_title("Courbe v(x)", fontsize=12)
+    ax.legend(frameon=False, fontsize=8, loc="best")
+    ax.grid(True, linestyle="--", alpha=0.4)
     for side in ("top", "right"):
-        ax2.spines[side].set_visible(False)
+        ax.spines[side].set_visible(False)
 
     fig.tight_layout()
     plt.show()
+
+def plot_bifurcation_diagram(sol_branchs, params_branchs):
+    """Trace le diagramme de bifurcation : coefficient v_0 (moyenne de v) en fonction de d2.
+    Accepte une liste de branches (continuation_all_params) ou une seule branche (continuation_d2),
+    avec pour chaque point soit la valeur de d2, soit les 7 paramètres.
+    """
+    if np.ndim(sol_branchs[0]) == 1: ## une seule branche : liste de solutions X
+        sol_branchs, params_branchs = [sol_branchs], [params_branchs]
+    fig, ax = plt.subplots(1, 1, figsize=(12, 4.5))
+
+    for sol, valeurs_params in zip(sol_branchs, params_branchs):
+        if len(sol) == 0:
+            continue
+        d2_vals = np.array([d2_de(p) for p in valeurs_params])
+        normes = np.array([X[0] for X in sol])
+        ax.plot(d2_vals, normes, "o-", markersize=3, lw=1.2)
+    ax.set_xlabel(r"Paramètre $d_2$", fontsize=11)
+    ax.set_ylabel(r"v(0)", fontsize=11)
+    ax.set_title("Diagramme de bifurcation ", fontsize=12)
+    ax.grid(True, linestyle="--", alpha=0.4)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
 
     fig.tight_layout()
     plt.show()
