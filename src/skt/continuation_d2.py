@@ -123,7 +123,7 @@ def branch_out(X, d2, X_pred, params_pred, v0):
 
 def is_above_threshold(u, threshold=-0.15, n_pts=400):
     x = np.linspace(0.0, 1.0, n_pts)
-    return bool(np.all(plot.eval_cos_series(u[:-1], x) > threshold))
+    return bool(np.all(utils.eval_cos_series(u[:-1], x) > threshold))
 
 def continuer_demi_branche(X_start, d2_start, direction, n_steps, epsilon, delta_s=0.015, allow_negative=False):
     sol_branche, d2_branche = [], []
@@ -200,6 +200,7 @@ def main() :
     tableau_sol_d2=methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol)
     #plot.plot_all_bifurcation_branches(tableau_sol_d2)
     plot.plot_complete_bifurcation_analysis(tableau_sol_d2, params)
+    plot.plot_monotone_branch_validation(tableau_sol_d2, params)
     n=len(tableau_sol_d2)
     for i in range(n):
         sol, valeurs_d_2=tableau_sol_d2[i]
