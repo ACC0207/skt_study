@@ -126,11 +126,15 @@ def is_u_constant(u, tol):
 
 def upgrade_to_N(N_target, epsilon=1e-12):
     """Étends les solutions trouvées en des fonctions de N_target harmoniques"""
+    from skt.continuation_all_params import H_DH_params_dynamique
     sol_old, params_old = utils.load_solutions()
     sol_new, params_new = [], []
     for X, p in zip(sol_old, params_old):
         X_pad = np.append(np.pad(X[:-1], (0, N_target - len(X[:-1]))), X[-1])
-        X_conv = newton.newton(H_DH, X_pad, epsilon, newton.norme_l1_nu_d2_fixe)
+        def H_DH_p(X, p=p): ## H et DH avec les paramètres de la solution (et pas ceux de parameters.py)
+            H, DH = H_DH_params_dynamique(X, p)
+            return H, DH[:, :len(X)]
+        X_conv = newton.newton(H_DH_p, X_pad, epsilon, newton.norme_l1_nu_d2_fixe)
         if X_conv is not None and np.all(np.isfinite(X_conv)):
             sol_new.append(X_conv)
             params_new.append(p)
