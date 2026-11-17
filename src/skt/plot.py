@@ -378,12 +378,7 @@ def classify_branch_mode(sol_branch):
     sens = "v'(0)>0" if v_x[10] > v_x[0] else "v'(0)<0"
     return f"Mode {max(1, mode_k)} ({sens})"
 
-
-
-
-
-## plots pour le notebook
-
+## plot notebook
 def plot_monotone_branch_validation(tableau_sol_d2, params=None):
   """Validation dédiée à la branche monotone croissante (Mode 1, v'(0) > 0) sur le domaine physique."""
   x_grid = np.linspace(0.0, 1.0, 500)
@@ -445,11 +440,11 @@ def plot_monotone_branch_validation(tableau_sol_d2, params=None):
   ax_dv.axhline(0.0, color="crimson", ls="--", lw=1.0, label=r"Seuil $v' = 0$")
   ax_dv.axvline(d2_crit, color="gray", ls=":", lw=1.0)
   ax_dv.set(xlabel=r"$d_2$", ylabel=r"$\min_{x \in ]0,1[} v'(x)$", title=r"Stricte croissance de $v(x)$ sur $]0,1[$")
-  ax_dv.set_ylim(1e-4, None)
+  ax_dv.set_ylim(-1e-4, None)
   ax_dv.legend(frameon=False, fontsize=9)
 
   # 4. Évolution des profils spatiaux v(x) pour 4 régimes de d2
-  fractions = [0.0, 0.15, 0.50, 0.90]
+  fractions = [0.0, 0.15, 0.50, 0.999]
   d2_targets = [np.min(d2_phys) + f * (np.max(d2_phys) - np.min(d2_phys)) for f in fractions]
   colors = plt.cm.plasma(np.linspace(0.1, 0.85, len(d2_targets)))
 
@@ -475,5 +470,5 @@ def plot_monotone_branch_validation(tableau_sol_d2, params=None):
     for side in ("top", "right"):
       ax.spines[side].set_visible(False)
 
-  fig.tight_layout()
+  fig.tight_layout(rect=[0.02, 0.0, 1.0, 0.96])
   plt.show()
