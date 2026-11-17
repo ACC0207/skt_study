@@ -377,3 +377,103 @@ def classify_branch_mode(sol_branch):
     mode_k = int(np.sum(np.diff(np.sign(v_x - u_ref[0])) != 0))
     sens = "v'(0)>0" if v_x[10] > v_x[0] else "v'(0)<0"
     return f"Mode {max(1, mode_k)} ({sens})"
+
+
+
+
+
+## plots pour le notebook
+
+def plot_monotone_branch_validation(tableau_sol_d2, params=None):
+  """Validation dédiée à la branche monotone croissante (Mode 1, v'(0) > 0) sur le domaine physique."""
+  x_grid = np.linspace(0.0, 1.0, 500)
+  x_int = np.linspace(0.05, 0.95, 500)  # grille intérieure pour v'(x) > 0
+
+  # Sélection automatique de la branche Mode 1 avec v'(0) > 0
+  target_branch = None
+  for sol, d2 in tableau_sol_d2:
+    if len(sol) == 0:
+      continue
+    if classify_branch_mode(sol) == "Mode 1 (v'(0)>0)":
+      target_branch = (np.asarray(sol), np.asarray(d2))
+      break
+
+  if target_branch is None:
+    print("Branche monotone croissante (Mode 1, v'(0)>0) non trouvée.")
+    return
+
+  s, d2_arr = target_branch
+  N = s.shape[1] - 1
+  k = np.arange(1, N)
+
+  # Évaluation spectrale de v(x) et de sa dérivée exacte v'(x)
+  v_x_all = s[:, [0]] + 2.0 * (s[:, 1:-1] @ np.cos(np.outer(k * np.pi, x_grid)))
+  dv_x_int = -2.0 * np.pi * ((s[:, 1:-1] * k) @ np.sin(np.outer(k * np.pi, x_int)))
+
+  vmin_vals = np.min(v_x_all, axis=1)
+  tau_vals = s[:, -1]
+
+  # Restriction au domaine physique (v > 0 et tau > 0)
+  mask = (vmin_vals > 0.0) & (tau_vals > 0.0)
+  s_phys, d2_phys = s[mask], d2_arr[mask]
+  v_x_phys = v_x_all[mask]
+  v0_phys = v_x_phys[:, 0]
+  v1_phys = v_x_phys[:, -1]
+  tau_phys = tau_vals[mask]
+  dv_min_phys = np.min(dv_x_int[mask], axis=1)
+
+  d2_crit = (params.a2 / (np.pi**2)) if params is not None else (1.0 / (np.pi**2))
+
+  fig, axes = plt.subplots(2, 2, figsize=(13, 8.5))
+  ax_v, ax_tau, ax_dv, ax_prof = axes.flat
+
+  # 1. Valeurs aux bords v(0) et v(1) vs d2
+  ax_v.plot(d2_phys, v0_phys, "-", color="crimson", lw=1.8, label=r"$v(0)$")
+  ax_v.plot(d2_phys, v1_phys, "--", color="darkred", lw=1.8, label=r"$v(1)$")
+  ax_v.axvline(d2_crit, color="gray", ls=":", lw=1.0, label=r"$d_2^* = a_2/\pi^2$")
+  ax_v.set(xlabel=r"$d_2$", ylabel=r"$v(0),\, v(1)$", title=r"Valeurs aux bords $v(0)$ et $v(1)$")
+  ax_v.legend(frameon=False, fontsize=9)
+
+  # 2. Couplage tau vs d2
+  ax_tau.plot(d2_phys, tau_phys, "-", color="crimson", lw=1.8)
+  ax_tau.axvline(d2_crit, color="gray", ls=":", lw=1.0, label=r"$d_2^* = a_2/\pi^2$")
+  ax_tau.set(xlabel=r"$d_2$", ylabel=r"$\tau$", title=r"Évolution du couplage $\tau(d_2)$")
+  ax_tau.legend(frameon=False, fontsize=9)
+
+  # 3. Stricte monotonicité : min v'(x) sur ]0, 1[
+  ax_dv.plot(d2_phys, dv_min_phys, "-", color="navy", lw=1.8)
+  ax_dv.axhline(0.0, color="crimson", ls="--", lw=1.0, label=r"Seuil $v' = 0$")
+  ax_dv.axvline(d2_crit, color="gray", ls=":", lw=1.0)
+  ax_dv.set(xlabel=r"$d_2$", ylabel=r"$\min_{x \in ]0,1[} v'(x)$", title=r"Stricte croissance de $v(x)$ sur $]0,1[$")
+  ax_dv.set_ylim(1e-4, None)
+  ax_dv.legend(frameon=False, fontsize=9)
+
+  # 4. Évolution des profils spatiaux v(x) pour 4 régimes de d2
+  fractions = [0.0, 0.15, 0.50, 0.90]
+  d2_targets = [np.min(d2_phys) + f * (np.max(d2_phys) - np.min(d2_phys)) for f in fractions]
+  colors = plt.cm.plasma(np.linspace(0.1, 0.85, len(d2_targets)))
+
+  for d2_t, col in zip(d2_targets, colors):
+    idx = np.argmin(np.abs(d2_phys - d2_t))
+    ax_prof.plot(
+        x_grid,
+        v_x_phys[idx],
+        "-",
+        color=col,
+        lw=1.8,
+        label=rf"$d_2 = {d2_phys[idx]:.4f}$ ($\tau = {tau_phys[idx]:.3f}$)",
+    )
+
+  ax_prof.set(xlabel=r"$x$", ylabel=r"$v(x)$", xlim=(0, 1), title=r"Déformation du profil $v(x)$ avec $d_2$")
+  ax_prof.legend(frameon=False, fontsize=8.5, loc="best")
+
+  if params is not None:
+    fig.suptitle(get_lou_ni_regime_label(params), fontsize=11, fontweight="bold", y=0.99)
+
+  for ax in axes.flat:
+    ax.grid(True, alpha=0.3)
+    for side in ("top", "right"):
+      ax.spines[side].set_visible(False)
+
+  fig.tight_layout()
+  plt.show()
