@@ -47,11 +47,12 @@ def plot_runs(runs):
 
 def plot_coefficients(runs_conv):
     n = len(runs_conv)
-    n_cols = int(np.ceil(np.sqrt(n)))
-    n_rows = int(np.ceil(n / n_cols))
     if n == 0:
         print("Aucune solution convergée à afficher.")
         return
+    n_cols = int(np.ceil(np.sqrt(n)))
+    n_rows = int(np.ceil(n / n_cols))
+    
     eps=1e-14 # sécurité pour pas prendre log de 0
 
     fig, axes = plt.subplots(

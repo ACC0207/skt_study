@@ -46,18 +46,51 @@ def apply_DH_inv_infinie(X_queue, N_start, d_2):
     k = np.arange(N_start, N_start + len(X_queue))
     return -X_queue/(d_2 * (np.pi * k) ** 2)
 
-def eval_Y(X_barre, p, nu=1.0):
+def bornes_inverse(v, nu=1.0, M=None):
+    """Majoration de l'erreur dûe au calcul de l'inverse w. Eventuellement, on peut calculer les M>N premiers modes de w pour limiter l'erreur eps"""
+    N=len(v)
+    if M is None:
+       M=N
+    v_pad=np.zeros(M); v_pad[:N]=v
+    w = utils.inverse(v_pad)
+    wv = utils.convol_non_tronque(w, v_pad)
+    one = np.zeros(len(wv)); one[0] = 1.0
+    eps = norme_l1_nu_modes(wv - one, nu)
+    if eps >= 1:
+        raise ValueError(f"eps = {eps:.3e} >= 1 : inverse approché insuffisant")
+    norme_w = norme_l1_nu_modes(w, nu)
+    W = norme_w / (1 - eps)
+    delta = norme_w * eps / (1 - eps)
+    return w, eps, norme_w, W, delta
+
+
+def eval_Y(X_barre, p, nu=1.0, M_inv=None):
+    a_1, b_1, c_1, a_2, b_2, c_2, d_2 = p
+    v_barre, tau_barre = X_barre[:-1], X_barre[-1]
     H_n, H_queue =eval_H_etendue(X_barre, p)
-    N=len(X_barre)-1 ## Nombre de modes spatiau qui ne sont pas dans la queue
+    N=len(v_barre)                          ## Nombre de modes spatiau qui ne sont pas dans la queue
     DH_inv_finie=approximate_DH_inv_finie(X_barre, p)
-    Part_n=np.matmul(DH_inv_finie, H_n )
-    Part_queue=apply_DH_inv_infinie(H_queue, N, p[6])
+    w, eps, norme_w, W, delta = bornes_inverse(v_barre, nu, M_inv)
+    ww0 = utils.convol_non_tronque(w, w)[0]
+    H_n = H_n.copy()
+    H_n[-1] = a_1 * w[0] - b_1 * tau_barre * ww0 - c_1 ## on recacule H_n avec le wbarre à M modes
+    Part_n=DH_inv_finie @ H_n 
+    Part_queue=apply_DH_inv_infinie(H_queue, N, d_2)
     Part_lv=np.concatenate((Part_n[:-1], Part_queue))
     Part_tau=Part_n[-1]
-    return norme_l1_nu_modes(Part_lv, nu) + abs(Part_tau)
+    Y_approx = norme_l1_nu_modes(Part_lv, nu) + abs(Part_tau)
+
+    # Erreur sur G due à w_barre != 1/v_barre
+    _, _, norme_w, W, delta = bornes_inverse(v_barre, nu, M_inv)
+    delta_G = a_1 * delta + b_1 * abs(tau_barre) * delta * (W + norme_w)
+
+    # norme de la colonne tau de A_N
+    c_tau = norme_l1_nu_modes(DH_inv_finie[:N, N], nu) + abs(DH_inv_finie[N, N])
+
+    return Y_approx + c_tau * delta_G
 
 
-def eval_Z1(X_barre, p, nu=1.0):
+def eval_Z1(X_barre, p, nu=1.0, M_inv=None):
   a_1, b_1, c_1, a_2, b_2, c_2, d_2 = p
   v_barre, tau_barre = X_barre[:-1], X_barre[-1]
   N = len(v_barre)
@@ -66,10 +99,12 @@ def eval_Z1(X_barre, p, nu=1.0):
   DH_N = H_DH(X_barre, p)[1]
   A_N = np.linalg.inv(DH_N)
 
-  w_barre = utils.inverse(v_barre)
-  ww_barre = utils.convol(w_barre, w_barre)
-  www_barre = utils.convol(ww_barre, w_barre)
-  psi = -a_1 * ww_barre + 2.0 * b_1 * tau_barre * www_barre
+  w_barre, eps, norme_w, W, delta = bornes_inverse(v_barre, nu, M_inv)
+  ww_barre = utils.convol_non_tronque(w_barre, w_barre)
+  www_barre = utils.convol_arbitraire(ww_barre, w_barre)
+  psi_full = 2.0 * b_1 * tau_barre * www_barre
+  psi_full[:len(ww_barre)] += -a_1 * ww_barre
+  psi = psi_full[:2 * N - 1]                ## Seul cette partie est utilisée par apply_B car ww_barre et www_barre pas de même taille
   dG_tau_coeff = -b_1 * ww_barre[0]
 
   # Fonction B = I - A*DH(X_barre)
@@ -129,14 +164,23 @@ def eval_Z1(X_barre, p, nu=1.0):
       max_spatial_col = norm_col
 
   # Majoration de la queue inspirée du papier de Maxime
-  maj_queue = (a_2 + 2.0 * c_2 * norme_l1_nu_modes(v_barre, nu=nu)) / (
-      d_2 * ((2 * N - 1) * np.pi) ** 2
-  )
-  Z1 = max(max_spatial_col, norm_B_tau, maj_queue)
+  maj_queue = (a_2) / (d_2 * ((2 * N - 1) * np.pi) ** 2 ) +  (2.0 * c_2 * norme_l1_nu_modes(v_barre, nu=nu))/(d_2 * (N * np.pi) ** 2)
+
+  # erreur approximation de l'inverse et modes de psi non pris en compte
+  c_tau = norme_l1_nu_modes(A_N[:N, N], nu) + abs(A_N[N, N])
+
+  queue_psi = psi_full.copy(); queue_psi[:2 * N - 1] = 0.0     # modes de psi non vus par apply_B
+  err_trunc_psi = norme_l1_nu_modes(queue_psi, nu)
+  err_inv_psi = a_1 * delta * (W + norme_w) + 2.0 * b_1 * abs(tau_barre) * delta * (W**2 + W * norme_w + norme_w**2)
+  delta_psi = err_trunc_psi + err_inv_psi
+  delta_G_tau = b_1 * delta * (W + norme_w)
+
+  Z1 = max(max(max_spatial_col, maj_queue) + c_tau * delta_psi,
+           norm_B_tau + c_tau * delta_G_tau)
   return Z1
 
 
-def eval_Z2(X_barre, p, r_star, nu=1.0):
+def eval_Z2(X_barre, p, r_star, nu=1.0, M_inv=None):
     a_1, b_1, c_1, a_2, b_2, c_2, d_2 = p
     v, tau = X_barre[:-1], X_barre[-1]
     N = len(v)
@@ -146,21 +190,18 @@ def eval_Z2(X_barre, p, r_star, nu=1.0):
     max_spatial_col = 0.0
 
     for j in range(N + 1):
-        ksi_j = 1.0 if j == 0 else 2.0*(nu**j)
-        norm_col = norme_l1_nu_modes(A_N[:N,j], nu=nu) / ksi_j + np.abs(A_N[-1, j]) 
+        ksi_j = 1.0 if j == 0 or j==N else 2.0*(nu**j)
+        norm_col = norme_l1_nu_modes(A_N[:N,j], nu=nu) / ksi_j + np.abs(A_N[-1, j])/ksi_j ## il faut tout diviser par ksi_j= norme de ej pour savoir sup de norme(Aej)/norme(ej)
         max_spatial_col = max(max_spatial_col,norm_col)
 
     norme_A = max( max_spatial_col, 1/(d_2 * ((np.pi*(N))**2)))
-    w = utils.inverse(v)
-    norme_w = norme_l1_nu_modes(w, nu=nu) ## norme d' l'inverse tronquée, on corrige par un facteur 1/(1-epsilon) cf notebook.
     
-    ## erreur approxiamation de l'inverse 
-    wv = utils.convol_non_tronque(w, v)
-    one = np.zeros(len(wv)) ; one[0] = 1
-    correction_inverse_approchee =  1 / (1 - norme_l1_nu_modes( utils.convol_non_tronque(w, v) - one, nu=nu))
-    norme_w = norme_w * correction_inverse_approchee
+    ## erreur approximation de l'inverse 
+    norme_w=bornes_inverse(v, nu, M_inv)[3]
 
     q = r_star * norme_w
+    if q >= 1:
+        raise ValueError(f"q = r_star*W = {q:.3e} >= 1 : diminuer r_star")
     term_F = 2.0 * c_2
     term_w2 = (a_1 + b_1) * (norme_w)**3 * (2.0 - q) / ((1.0 - q) ** 2)
     term_w3 = (2.0* b_1* abs(tau) * (norme_w)**4 * (3.0 - 3.0 * q + q**2)/ ((1.0 - q) ** 3))
@@ -176,20 +217,25 @@ def main():
     sol, params =utils.load_solutions()
     nu = 1.0  
     r_star = 10e-5
+    N=len(sol[0])
+    M_inv=4*N
 
     for x_barre, p in zip(sol, params) :  
-        y_val = eval_Y(x_barre, p, nu=nu)
-        z1_val = eval_Z1(x_barre, p, nu=nu)
-        z2_val = eval_Z2(x_barre, p, r_star, nu=nu)
-        r = r_min(y_val, z1_val, z2_val)
+        y_val = eval_Y(x_barre, p, nu=nu, M_inv=M_inv)
+        z1_val = eval_Z1(x_barre, p, nu=nu, M_inv=M_inv)
+        z2_val = eval_Z2(x_barre, p, r_star, nu=nu, M_inv=M_inv)
+        if z1_val < 1 and 2*y_val*z2_val < (1 - z1_val)**2:
+            r = r_min(y_val, z1_val, z2_val)
+            if r <= r_star:
+                print(f"Solution exacte dans la boule de rayon {r:.3e}")
+            else:
+                print(f"r_min = {r:.3e} > r_star = {r_star:.1e} : augmenter r_star")
+        else:
+            print("Théorème non applicable")
         print(f"Y  = {y_val:.4e}")
         print(f"Z1 = {z1_val:.4e}")
         print(f"Z2 = {z2_val:.4e}")
 
-        if z1_val < 1 and 2*y_val*z2_val < (1-z1_val)**2 : 
-            print(f"There exist an exact solution to the system in the ball of radius {r} around {x_barre}")
-        else: 
-            print(f"The theorem is not applicable")
 
 if __name__ == "__main__":
     main()
