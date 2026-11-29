@@ -201,14 +201,26 @@ def main() :
     #plot.plot_all_bifurcation_branches(tableau_sol_d2)
     plot.plot_complete_bifurcation_analysis(tableau_sol_d2, params)
     plot.plot_monotone_branch_validation(tableau_sol_d2, params)
-    n=len(tableau_sol_d2)
-    for i in range(n):
-        sol, valeurs_d_2=tableau_sol_d2[i]
-        if len(sol) > 0:
-            #plot.plot_bifurcation_diagram(sol, valeurs_d_2)
-            idx_echantillon = np.linspace(0, len(sol) - 1, min(6, len(sol)), dtype=int)
-            #echantillon_runs = [(sol[i], sol[i]) for i in idx_echantillon]
-            #plot.plot_coefficients(echantillon_runs)
+    for sol, valeurs_d_2 in tableau_sol_d2:
+        if len(sol) == 0 or plot.classify_branch_mode(sol) != "Mode 1 (v'(0)>0)":
+            continue
+        ## on ne garde que les solutions physiques (v > 0 et tau > 0)
+        phys = [(X, d2) for X, d2 in zip(sol, valeurs_d_2) if X[-1] > 0 and approx_solution.is_positive(X)]
+        sol_phys = [X for X, _ in phys]
+        d2_phys = np.array([d2 for _, d2 in phys])
+        ## quelques valeurs de d2, du plus petit calculé jusqu'à proche de 1/pi^2
+        cibles = [d2_phys.min(), 0.01, 0.05, 0.09]
+        idx = [int(np.argmin(np.abs(d2_phys - c))) for c in cibles]
+        plot.plot_decroissance([sol_phys[i] for i in idx], [d2_phys[i] for i in idx])
+        break
+    # n=len(tableau_sol_d2)
+    # for i in range(n):
+    #     sol, valeurs_d_2=tableau_sol_d2[i]
+    #     if len(sol) > 0:
+    #         #plot.plot_bifurcation_diagram(sol, valeurs_d_2)
+    #         idx_echantillon = np.linspace(0, len(sol) - 1, min(6, len(sol)), dtype=int)
+    #         #echantillon_runs = [(sol[i], sol[i]) for i in idx_echantillon]
+    #         #plot.plot_coefficients(echantillon_runs)
 
 if __name__ == "__main__":
     main()

@@ -380,6 +380,25 @@ def classify_branch_mode(sol_branch):
     return f"Mode {max(1, mode_k)} ({sens})"
 
 ## plot notebook
+
+def plot_decroissance(sols, valeurs_d2, eps=1e-15):
+    """Trace |v_k| (coefficients non nuls seulement) pour quelques solutions"""
+    fig, ax = plt.subplots(figsize=(7, 4))
+    for X, d2 in zip(sols, valeurs_d2):
+        v = np.abs(X[:-1])
+        k = np.arange(len(v))
+        masque = v > eps                      # on enlève les coefficients nuls (modes impairs des solutions symétriques)
+        ax.semilogy(k[masque], v[masque], "o-", ms=3, lw=1,
+                    label=rf"$d_2 = {d2:.4f}$, $\tau = {X[-1]:.3f}$")
+    ax.set_xlabel(r"$k$")
+    ax.set_ylabel(r"$|v_k|$")
+    ax.set_title("Décroissance des coefficients")
+    ax.grid(True, which="both", ls="--", alpha=0.4)
+    ax.legend(frameon=False)
+    plt.tight_layout()
+    plt.show()
+
+    
 def plot_monotone_branch_validation(tableau_sol_d2, params=None):
   """Validation dédiée à la branche monotone croissante (Mode 1, v'(0) > 0) sur le domaine physique."""
   x_grid = np.linspace(0.0, 1.0, 500)
