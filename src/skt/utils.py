@@ -75,11 +75,8 @@ def hankel(u) :
 
 
 def mul_operator(u):
-    """la matrice associée à l'opérateur de multiplication par u"""
-    T = toeplitz(u)
-    H = hankel(u)
-    H[:, 0] = 0
-    return T + H
+    """la matrice associée à l'opérateur de multiplication par u (N premières lignes de mul_operator_non_tronque)"""
+    return mul_operator_non_tronque(u)[:len(u)]
 
 def mul_operator_non_tronque(u):
     """ Nécessaire pour la CAP d'avoir toutes les harmoniques """

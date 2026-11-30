@@ -37,7 +37,7 @@ def switch_branch(w, w_star, delta_s=0.03, eps=1e-6, sign=+1):
             H_d2 = np.concatenate(([g], h))
             return H_d2, DH
     
-    w1=newton.newton(H_DH_extended, w_pred, eps)
+    w1=newton.newton(H_DH_extended, w_pred, eps, newton.norme_l1_nu_d2_variable)
     return w1
 
 

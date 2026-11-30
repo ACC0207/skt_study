@@ -4,6 +4,7 @@ from skt import parameters
 from skt import utils
 from skt import approx_solution
 from skt import plot
+from skt import parcours_branches
 import os
 
 params = parameters.SKTParameters()
@@ -13,7 +14,7 @@ c_1 = params.c1
 a_2 = params.a2 
 b_2 = params.b2
 c_2 = params.c2
-d_2=params.d2
+d_2 = params.d2
 
 
 
@@ -97,7 +98,6 @@ def find_next_x1_d2(u, d2, v_prev, eps, direction=+1, delta_s=0.001, d2_min=1e-5
     return X1, d2_1, v0, signe, sigma_min
 
 
-
 def H_DH_extended(w, w_pred, v0) : 
     H,DH = D_H_d2_dynamique(w[:-1], w[-1])
     g = v0 @ (w - w_pred)
@@ -105,19 +105,16 @@ def H_DH_extended(w, w_pred, v0) :
     return np.concatenate(([g], H)), np.vstack((dg, DH))
 
 
-
 def branch_out(X, d2, X_pred, params_pred, v0):
     """On est à un croisement ssi le déterminant de la différentielle étendue est nul. 
     En pratique on renvoie une direction correspondant à l'avant dernière valeur propre (quasi nulle) de la différentielle non étenude. 
     """
-
     _, DH_extended = H_DH_extended(np.append(X, d2), np.append(X_pred, params_pred), v0)
     DH = DH_extended[1:, :]
     
     signe, _ = np.linalg.slogdet(DH_extended)
     _, sigma, V = np.linalg.svd(DH) 
     sigma_n = sigma[-1]
-    #print(f"Avant dernière vap de la différentielle : {sigma_n}") 
     r_n = V[-2]
     return r_n, signe, sigma_n
 
@@ -125,16 +122,17 @@ def is_above_threshold(u, threshold=-0.15, n_pts=400):
     x = np.linspace(0.0, 1.0, n_pts)
     return bool(np.all(utils.eval_cos_series(u[:-1], x) > threshold))
 
-def continuer_demi_branche(X_start, d2_start, direction, n_steps, epsilon, delta_s=0.015, allow_negative=False):
+def continuer_demi_branche(X_start, d2_start, direction, n_steps, epsilon, delta_s=0.015, bifurcations=None):
+    """bifurcations : liste à laquelle on ajoute les points de bifurcation (X_bif, d2_bif) trouvés"""
     sol_branche, d2_branche = [], []
     X, d2 = X_start, d2_start
     v_prev = None
-    det_prev = None
+    signe_det_prev = None
     raison = f"Nombre max de pas ({n_steps})"
     for step in range(n_steps):
         try:
             with np.errstate(all="ignore"):
-                X_next, d2_next, v_prev, signe, sigma_min = find_next_x1_d2(
+                X_next, d2_next, v_prev, signe_det, sigma_min = find_next_x1_d2(
                     X, d2, v_prev, epsilon, direction=direction, delta_s=delta_s
                 )
                 if X_next is None:
@@ -143,15 +141,28 @@ def continuer_demi_branche(X_start, d2_start, direction, n_steps, epsilon, delta
                 if not np.all(np.isfinite(X_next)):
                     raison = (f"Divergence numérique au pas {step} (d2 ="f" {d2_next:.4f})")
                     break
-                # if not allow_negative and approx_solution.is_positive(X_next):
-                #     raison = f"Solution non positive v[0]<0 (d2={d2_next:.4f})"
-                #     break
-                if not is_above_threshold(X_next):
+
+                if not approx_solution.is_positive(X_next):
                     raison = f"Solution non positive v[0]<0 (d2={d2_next:.4f})"
                     break
-                if det_prev is not None and signe != det_prev:
-                    print(f"    * [Bifurcation] Pas {step} | d2 = {d2_next:.5f} | Changement"f" det | sigma_min = {sigma_min:.2e}")
-                X, d2, det_prev = X_next, d2_next, signe
+                if d2_next > a_2/np.pi**2:
+                    raison = f"d2 atteint sa borne sup "
+                    break 
+                if signe_det_prev is not None and signe_det_prev != signe_det:
+                    print(f"[BIFURCATION] Pas {step} | d2 = {d2_next:.5f} | Changement"f" det | sigma_min = {sigma_min:.2e}")
+                    f = lambda w: np.linalg.slogdet(H_DH_extended(w, np.append(X_next, d2_next), v_prev)[1])[0]  ## fonction de dichotomie : signe du det de la diff étendue (v_prev = direction du pas)
+                    bifurcation_point= parcours_branches.locate_bifurcation(f, np.append(X, d2), np.append(X_next, d2_next), eps=1e-6, n_iter=50)
+                    X_bif, d2_bif = bifurcation_point[:-1], bifurcation_point[-1]
+                    if bifurcations is not None:
+                        bifurcations.append((X_bif, d2_bif))
+                    ## changement de branche : un pas depuis X_bif dans la direction r_n (V[-2] de la SVD en X_bif)
+                    w_new = parcours_branches.switch_branch(None, bifurcation_point, delta_s, epsilon)
+                    if w_new is not None and w_new[-1] > 0:
+                        v_prev = (w_new - bifurcation_point) / np.linalg.norm(w_new - bifurcation_point)  ## la direction devient r_n
+                        X_next, d2_next, signe_det = w_new[:-1], w_new[-1], None  ## None : on ne compare pas le signe au pas suivant
+                        print(f"[CHANGEMENT DE BRANCHE] Nouvelle branche : d2 = {d2_next:.5f}")
+                X, d2, signe_det_prev = X_next, d2_next, signe_det
+
                 sol_branche.append(X)
                 d2_branche.append(d2)   
         except np.linalg.LinAlgError:
@@ -160,55 +171,65 @@ def continuer_demi_branche(X_start, d2_start, direction, n_steps, epsilon, delta
     return sol_branche, d2_branche, raison
 
 
-def methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol, delta_s=0.015, allow_negative=False):
-    if not os.path.exists("data/solutions.json"):
+def methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol, delta_s, exploration_data=False):
+    if exploration_data : 
+        path ="data/solutions_exploration.json"
+    else: 
+        path ="data/solutions.json"
+    
+    if not os.path.exists(path):
         runs_conv=approx_solution.multi_start(n_runs,N,tau, rho,epsilon, tol) ## enregistre ses solutions dans data/solutions.json
         if len(runs_conv)==0:
             print("Aucune solution intiale non constante")
             return [], []
-    sol_stock, params_stock = utils.load_solutions()
+    
+    sol_stock, params_stock = utils.load_solutions(path)
     if len(sol_stock) > 0 and (len(sol_stock[0]) - 1) != N:
-        sol_stock, params_stock = approx_solution.upgrade_to_N(N)
+        sol_stock, params_stock = approx_solution.upgrade_to_N(N, path=path)
     tableau_sol_d2=[]
+    bifurcations = [] ## points de bifurcation (X_bif, d2_bif) de toutes les branches
     n=len(sol_stock)
     for i in range(n):
         X_init, d2_init = sol_stock[i], params_stock[i][-1]
         print(f"\n>>> [Branche {i+1}/{n}] Démarrage continuation | d2_init ="f" {d2_init:.4f}, tau = {X_init[-1]:.4f}")
-        sol_back, d2_back, raison_back = continuer_demi_branche(X_init, d2_init, direction=-1, n_steps=n_steps, epsilon=epsilon, delta_s=delta_s, allow_negative=allow_negative)
+
+        sol_back, d2_back, raison_back = continuer_demi_branche(X_init, d2_init, direction=-1, n_steps=n_steps, epsilon=epsilon, delta_s=delta_s, bifurcations=bifurcations)
         print(f"Fin d2 décroissants : {len(sol_back)} pts | Arrêt :"f" {raison_back}")
-        sol_fwd, d2_fwd, raison_fwd = continuer_demi_branche(X_init, d2_init, direction=+1, n_steps=n_steps, epsilon=epsilon, delta_s=delta_s, allow_negative=allow_negative)
+
+        sol_fwd, d2_fwd, raison_fwd = continuer_demi_branche(X_init, d2_init, direction=+1, n_steps=n_steps, epsilon=epsilon, delta_s=delta_s, bifurcations=bifurcations)
         print(f"Fin d2 croissants : {len(sol_fwd)} pts | Arrêt :"f" {raison_fwd}")
+
         sol_globale = sol_back[::-1] + [X_init] + sol_fwd
         d2_globale = d2_back[::-1] + [d2_init] + d2_fwd
         tableau_sol_d2.append((sol_globale, d2_globale))
         print(f"<<< [Branche {i+1}/{n}] Nbr de points : {len(sol_globale)} points sur d2"f" in [{min(d2_globale):.4f}, {max(d2_globale):.4f}]")
-    return tableau_sol_d2
+    return tableau_sol_d2, bifurcations
 
 
 def main() : 
     epsilon = 1e-10
     approx_solution.comparaison_A_B_C()
-    N = 80
-    tol= 0.02 ## tolérance pour savoir si u est constante ou pas
+    N = 500
+    tol= 0.001 ## tolérance pour savoir si u est constante ou pas
     tau = 0.24
     rho = 1.3
-    X = approx_solution.initialize(N,tau,rho)
-    X_init = X.copy()  # newton modifie X en place
-    n_runs=100
-    n_steps=1500
 
-    tableau_sol_d2=methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol)
-    #plot.plot_all_bifurcation_branches(tableau_sol_d2)
-    plot.plot_complete_bifurcation_analysis(tableau_sol_d2, params)
-    plot.plot_monotone_branch_validation(tableau_sol_d2, params)
-    n=len(tableau_sol_d2)
-    for i in range(n):
-        sol, valeurs_d_2=tableau_sol_d2[i]
-        if len(sol) > 0:
-            #plot.plot_bifurcation_diagram(sol, valeurs_d_2)
-            idx_echantillon = np.linspace(0, len(sol) - 1, min(6, len(sol)), dtype=int)
-            #echantillon_runs = [(sol[i], sol[i]) for i in idx_echantillon]
-            #plot.plot_coefficients(echantillon_runs)
+    
+    n_runs=100
+    n_steps=1000
+    delta_s=0.0015
+
+    exploration_data = True
+
+    tableau_sol_d2, bifurcations = methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol, delta_s, exploration_data=exploration_data)
+    sol_branchs = [sol for sol, _ in tableau_sol_d2]
+    d2_branchs = [d2 for _, d2 in tableau_sol_d2]
+    plot.plot_bifurcation_diagram(sol_branchs, d2_branchs, bifurcations)
+    if len(bifurcations) > 0:
+        plot.viz_solutions([X for X, _ in bifurcations], [d2 for _, d2 in bifurcations], n_max=len(bifurcations))
+    #plot.plot_complete_bifurcation_analysis(tableau_sol_d2, params)
+    #plot.plot_monotone_branch_validation(tableau_sol_d2, params)
+    
 
 if __name__ == "__main__":
     main()
