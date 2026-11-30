@@ -85,7 +85,7 @@ def branch_out(X, params, X_pred, params_pred, contraintes):
         _, sigma, V = np.linalg.svd(DH) 
         sigma_n = sigma[-1]
         r_n = V[-8]
-
+    
     return r_n, sign_prev, logdet_prev, sign,logdet, sigma_n, X_bif, params_bif
 
 def find_tangent_plane_vectors(DH, v_prev= None):
@@ -173,6 +173,7 @@ def methode_avec_continuation(X_init, params_init, n_steps, epsilon, tol, delta_
 def main() : 
     epsilon = 1e-10
     approx_solution.comparaison_A_B_C()
+    n_sol_départ = 10
     N = 100
     tol= 0.02 ## tolérance pour savoir si u est constante ou pas
     tau = 0.24
@@ -186,11 +187,18 @@ def main() :
         if len(runs_conv)==0:
             print("Aucune solution intiale non constante")
             return
-    sol_stock, params_stock = utils.load_solutions()
 
-    sol_branchs, params_branchs = [], []
-    print(f"Lancement de la continuation à partir de {len(sol_stock)} solutions")
-    for X_init, params_init in zip(sol_stock, params_stock): ## une branche par solution stockée
+    sol_stock, params_stock = utils.load_solutions()
+    sol_branchs, params_branchs = [], []   
+
+    n = min(n_sol_départ, len(sol_stock))
+    indices = np.random.default_rng().choice(len(sol_stock), size=n, replace=False)
+    
+    sol = [sol_stock[i] for i in indices]
+    params = [params_stock[i] for i in indices]
+
+    print(f"Lancement de la continuation à partir de {len(sol)} solutions")
+    for X_init, params_init in zip(sol, params): ## une branche par solution stockée
         print(f"Exploration d'une nouvelle branche")
         ## on part dans les deux sens, puis on recolle les deux moitiés de la branche
         sol_moins, params_moins, filles_moins = methode_avec_continuation(X_init, params_init, n_steps, epsilon, tol, delta_s, sens=-1)

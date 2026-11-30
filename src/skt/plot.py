@@ -140,7 +140,7 @@ def viz_solutions(sol, val_d2, n_max=5):
 
 
 def plot_bifurcation_diagram(sol_branchs, params_branchs, bifurcations=None):
-    """Trace le diagramme de bifurcation : v(0) en fonction de d2.
+    """Trace le diagramme de bifurcation : v(0) + tau en fonction de d2.
     Accepte une liste de branches (continuation_all_params) ou une seule branche (continuation_d2),
     avec pour chaque point soit la valeur de d2, soit les 7 paramètres.
     bifurcations : liste de (X_bif, d2_bif), tracés en points noirs.
@@ -153,13 +153,13 @@ def plot_bifurcation_diagram(sol_branchs, params_branchs, bifurcations=None):
         if len(sol) == 0:
             continue
         d2_vals = np.array([d2_de(p) for p in valeurs_params])
-        normes = np.array([X[0] + 2.0 * np.sum(X[1:-1]) for X in sol])  ## v(0) = v_0 + 2 sum_{k>=1} v_k
+        normes = np.array([X[0] + 2.0 * np.sum(X[1:-1]) + X[-1] for X in sol])  ## v(0) + tau, avec v(0) = v_0 + 2 sum_{k>=1} v_k
         ax.plot(d2_vals, normes, "o-", markersize=2, lw=1.2)
     if bifurcations:
-        ax.plot([d2 for _, d2 in bifurcations], [X[0] + 2.0 * np.sum(X[1:-1]) for X, _ in bifurcations], "o", color="black", markersize=6, zorder=3, label="bifurcations")
+        ax.plot([d2 for _, d2 in bifurcations], [X[0] + 2.0 * np.sum(X[1:-1]) + X[-1] for X, _ in bifurcations], "o", color="black", markersize=6, zorder=3, label="bifurcations")
         ax.legend(frameon=False)
     ax.set_xlabel(r"Paramètre $d_2$", fontsize=11)
-    ax.set_ylabel(r"v(0)", fontsize=11)
+    ax.set_ylabel(r"$v(0) + \tau$", fontsize=11)
     ax.set_title("Diagramme de bifurcation ", fontsize=12)
     ax.grid(True, linestyle="--", alpha=0.4)
     for side in ("top", "right"):
