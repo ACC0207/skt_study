@@ -72,7 +72,7 @@ def initialize(N, tau, rho):
     return coefs
 
 
-def multi_start(n_runs, N, tau, rho, epsilon, tol):
+def multi_start(n_runs, N, tau, rho, epsilon, tol, afficher=True, path="data/solutions.json"):
     """Lance Newton depuis n_runs initialisations aléatoires, affiche la fréquence de convergence
     puis trace toutes les runs sur une seule figure"""
     runs_conv = []
@@ -89,10 +89,11 @@ def multi_start(n_runs, N, tau, rho, epsilon, tol):
     n_conv = len(runs_conv)
     if n_conv > 0:
         p = utils.params_to_array(params)
-        utils.save_solutions([u for _, u in runs_conv], [p] * n_conv)
+        utils.save_solutions([u for _, u in runs_conv], [p] * n_conv, path=path)
     print(f"Convergence : {n_conv}/{n_runs} ({100 * n_conv / n_runs:.1f} %)")
     if n_conv==0: return runs_conv
-    plot.plot_runs(runs_conv)
+    if afficher:
+        plot.plot_runs(runs_conv)
     return runs_conv
 
 
@@ -124,10 +125,10 @@ def is_u_constant(u, tol):
         if abs(u[i]) >tol : return False
     return True
 
-def upgrade_to_N(N_target, epsilon=1e-12):
+def upgrade_to_N(N_target, epsilon=1e-12, path="data/solutions.json"):
     """Étends les solutions trouvées en des fonctions de N_target harmoniques"""
     from skt.continuation_all_params import H_DH_params_dynamique
-    sol_old, params_old = utils.load_solutions()
+    sol_old, params_old = utils.load_solutions(path)
     sol_new, params_new = [], []
     for X, p in zip(sol_old, params_old):
         X_pad = np.append(np.pad(X[:-1], (0, N_target - len(X[:-1]))), X[-1])
@@ -138,8 +139,8 @@ def upgrade_to_N(N_target, epsilon=1e-12):
         if X_conv is not None and np.all(np.isfinite(X_conv)):
             sol_new.append(X_conv)
             params_new.append(p)
-    utils.clear_solutions()
-    utils.save_solutions(sol_new, params_new)
+    utils.clear_solutions(path)
+    utils.save_solutions(sol_new, params_new, path=path)
     return sol_new, params_new
 
 def main() : 

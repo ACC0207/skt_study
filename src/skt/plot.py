@@ -25,7 +25,7 @@ def plot_solution(X_init, X_sol=None, ax=None):
     if show:
         fig.tight_layout()
         plt.show()
-
+        
 
 def plot_runs(runs):
     """Trace toutes les runs du multi-start sur une seule figure"""
@@ -113,10 +113,10 @@ def d2_de(p):
     """d2 à partir soit de la valeur de d2 (continuation_d2), soit des 7 paramètres (continuation_all_params)"""
     return p[-1] if np.ndim(p) > 0 else p
 
-def viz_solutions(sol, val_d2):
-    """Trace quelques profils v(x) le long d'une branche. val_d2 : liste de d2 ou liste des 7 paramètres"""
+def viz_solutions(sol, val_d2, n_max=5):
+    """Trace quelques profils v(x) (au plus n_max) le long d'une branche. val_d2 : liste de d2 ou liste des 7 paramètres"""
     x_grid = np.linspace(0.0, 1.0, 300)
-    idx_samples = np.linspace(0, len(sol) - 1, min(5, len(sol)), dtype=int)
+    idx_samples = np.linspace(0, len(sol) - 1, min(n_max, len(sol)), dtype=int)
     colors = plt.cm.viridis(np.linspace(0, 1, len(idx_samples)))
     fig, ax = plt.subplots(1,1 , figsize=(12, 4.5))
     d2_vals= np.array([d2_de(p) for p in val_d2])
@@ -139,23 +139,27 @@ def viz_solutions(sol, val_d2):
     plt.show()
 
 
-def plot_bifurcation_diagram(sol_branchs, params_branchs):
-    """Trace le diagramme de bifurcation : coefficient v_0 (moyenne de v) en fonction de d2.
+def plot_bifurcation_diagram(sol_branchs, params_branchs, bifurcations=None):
+    """Trace le diagramme de bifurcation : v(0) + tau en fonction de d2.
     Accepte une liste de branches (continuation_all_params) ou une seule branche (continuation_d2),
     avec pour chaque point soit la valeur de d2, soit les 7 paramètres.
+    bifurcations : liste de (X_bif, d2_bif), tracés en points noirs.
     """
     if np.ndim(sol_branchs[0]) == 1: ## une seule branche : liste de solutions X
         sol_branchs, params_branchs = [sol_branchs], [params_branchs]
-    fig, ax = plt.subplots(1, 1, figsize=(12, 4.5))
+    fig, ax = plt.subplots(1, 1, figsize=(14, 9))
 
     for sol, valeurs_params in zip(sol_branchs, params_branchs):
         if len(sol) == 0:
             continue
         d2_vals = np.array([d2_de(p) for p in valeurs_params])
-        normes = np.array([X[0] for X in sol])
-        ax.plot(d2_vals, normes, "o-", markersize=3, lw=1.2)
+        normes = np.array([X[0] + 2.0 * np.sum(X[1:-1]) + X[-1] for X in sol])  ## v(0) + tau, avec v(0) = v_0 + 2 sum_{k>=1} v_k
+        ax.plot(d2_vals, normes, "o-", markersize=2, lw=1.2)
+    if bifurcations:
+        ax.plot([d2 for _, d2 in bifurcations], [X[0] + 2.0 * np.sum(X[1:-1]) + X[-1] for X, _ in bifurcations], "o", color="black", markersize=6, zorder=3, label="bifurcations")
+        ax.legend(frameon=False)
     ax.set_xlabel(r"Paramètre $d_2$", fontsize=11)
-    ax.set_ylabel(r"v(0)", fontsize=11)
+    ax.set_ylabel(r"$v(0) + \tau$", fontsize=11)
     ax.set_title("Diagramme de bifurcation ", fontsize=12)
     ax.grid(True, linestyle="--", alpha=0.4)
     for side in ("top", "right"):

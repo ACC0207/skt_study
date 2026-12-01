@@ -5,7 +5,7 @@ from skt import parameters
 from skt import utils
 from skt import approx_solution
 from skt import plot
-
+from skt import parcours_branches
  
 params = parameters.SKTParameters()
 
@@ -59,7 +59,8 @@ def H_DH_extended(w, w_pred, v7) :
     g = v7 @ (w - w_pred)
     dg = v7
     return np.concatenate((g, H)), np.vstack((dg, DH))
-    
+
+
 def branch_out(X, params, X_pred, params_pred, contraintes):
     """On est à un croisement ssi le déterminant de la différentielle étendue est nul. 
     En pratique on renvoie une direction correspondant à l'avant dernière valeur propre (quasi nulle) de la différentielle non étenude. 
@@ -69,14 +70,23 @@ def branch_out(X, params, X_pred, params_pred, contraintes):
     _, DH_extended = H_DH_extended(np.append(X, params), np.append(X_pred, params_pred), contraintes)
     _, DH_extended_prev = H_DH_extended(np.append(X_pred, params_pred), np.append(X_pred, params_pred), contraintes)
     
-    det = np.linalg.det(DH_extended)
-    print(np.max(np.abs(DH_extended)))
-    det_prev = np.linalg.det(DH_extended_prev)
-    _, sigma, V = np.linalg.svd(DH) 
-    sigma_n = sigma[-1]
-    r_n = V[-8]
-
-    return r_n, det_prev, det, sigma_n
+    sign, logdet = np.linalg.slogdet(DH_extended)
+    sign_prev, logdet_prev = np.linalg.slogdet(DH_extended_prev)
+    X_bif, params_bif = X, params
+    if sign != sign_prev :
+        f = lambda w: np.linalg.slogdet(H_DH_extended(w, np.append(X_pred, params_pred), contraintes)[1])[0] ## fonction de dichotomie est le log du det de la diff étendude au nv point.
+        bifurcation = parcours_branches.locate_bifurcation(f, np.append(X_pred, params_pred), np.append(X, params), eps=1e-6, n_iter=50)
+        X_bif, params_bif = bifurcation[:-7], bifurcation[-7:]
+        _, DH_bif = H_DH_params_dynamique(X_bif, params_bif)
+        _, sigma, V = np.linalg.svd(DH_bif)
+        sigma_n = sigma[-1]
+        r_n = V[-8]
+    else:
+        _, sigma, V = np.linalg.svd(DH) 
+        sigma_n = sigma[-1]
+        r_n = V[-8]
+    
+    return r_n, sign_prev, logdet_prev, sign,logdet, sigma_n, X_bif, params_bif
 
 def find_tangent_plane_vectors(DH, v_prev= None):
     """ v1, .. , vd sont des vecteurs dans l'espace tangent à la différentielle en x, tau
@@ -92,7 +102,7 @@ def kernel_direction(delta_s):
     amplitudes_des_variations[6] = delta_s
     return amplitudes_des_variations
 
-def find_next_X_params(X, params, direction_prev, eps, delta_s=0.005, r_impose=None):
+def find_next_X_params(X, params, direction_prev, eps, delta_s=0.005, r_impose=None, sens=1):
     """Un pas de continuation. 
     direction_prev : direction du pas précédent (None au premier pas)
     r_impose : direction imposée pour partir sur une nouvelle branche (r_n de branch_out)
@@ -106,7 +116,7 @@ def find_next_X_params(X, params, direction_prev, eps, delta_s=0.005, r_impose=N
         contraintes = np.vstack((v7[:-1], t))
     else :
         if direction_prev is None : 
-            t = kernel_direction(1.0) @ v7
+            t = sens * kernel_direction(1.0) @ v7 ## sens = +1 ou -1 : on part dans un sens ou dans l'autre
         else : 
             t = v7.T @ (v7 @ direction_prev) ## on prolonge la direction du pas précédent 
         t /= np.linalg.norm(t)
@@ -126,7 +136,7 @@ def find_next_X_params(X, params, direction_prev, eps, delta_s=0.005, r_impose=N
     return X1, params1, direction, branch_out(X1, params1, X, params, contraintes)
 
 
-def methode_avec_continuation(X_init, params_init, n_steps, epsilon, tol, delta_s, r_impose=None, profondeur=0, profondeur_max=1):
+def methode_avec_continuation(X_init, params_init, n_steps, epsilon, tol, delta_s, r_impose=None, profondeur=0, profondeur_max=1, sens=1, d2_max=0.2):
     """Suit la branche partant de la solution X_init, calculée pour les paramètres params_init.
     Quand le déterminant de la différentielle étendue change de signe, on relance une continuation dans les directions r_n et -r_n (jusqu'à profondeur_max niveaux de branchement).
     Renvoie sol, valeurs_params et la liste des branches filles (sol, valeurs_params)"""
@@ -137,24 +147,24 @@ def methode_avec_continuation(X_init, params_init, n_steps, epsilon, tol, delta_
     for _ in range(n_steps):
         try:
             with np.errstate(all="ignore"):
-                X1, params1, direction_prev, infos_branch = find_next_X_params(X, params, direction_prev, epsilon, delta_s, r_impose)
+                X1, params1, direction_prev, infos_branch = find_next_X_params(X, params, direction_prev, epsilon, delta_s, r_impose, sens)
         except np.linalg.LinAlgError:
             break
         r_impose = None ## r_n ne sert qu'au premier pas
-        if X1 is None or not np.all(np.isfinite(X1)) or not approx_solution.is_positive(X1) or approx_solution.is_u_constant(X1, tol):
+        if X1 is None or not np.all(np.isfinite(X1)) or not approx_solution.is_positive(X1) or not 0 < params1[6] <= d2_max: ## or approx_solution.is_u_constant(X1, tol):
             break
         sol.append(X1)
         X, params = X1, params1
         valeurs_params.append(params1)
 
-        r, det_prev, det, sigma = infos_branch
-        if np.sign(det) == np.sign(det_prev) :
+        r, sign_prev, logdet_prev, sign, logdet, sigma, X_bif, params_bif = infos_branch
+        if sign == sign_prev : ## pas de changement de signe du déterminant de la différentielle étendue
             branchement_possible = True
         elif branchement_possible and profondeur < profondeur_max :
-            print(f"Nouvelle branche potentielle : det passe de {det_prev} à {det}")
+            print(f"Nouvelle branche potentielle : det passe de {sign_prev*np.exp(logdet_prev)} à {sign*np.exp(logdet)}")
             branchement_possible = False ## pas de second branchement au pas suivant
             for signe in (1, -1):
-                sol_f, params_f, filles = methode_avec_continuation(X1, params1, n_steps, epsilon, tol, delta_s, signe * r, profondeur + 1, profondeur_max)
+                sol_f, params_f, filles = methode_avec_continuation(X_bif, params_bif, n_steps, epsilon, tol, delta_s, signe * r, profondeur + 1, profondeur_max, d2_max=d2_max)
                 if len(sol_f) > 0 :
                     branches_filles.append((sol_f, params_f))
                 branches_filles += filles
@@ -163,6 +173,7 @@ def methode_avec_continuation(X_init, params_init, n_steps, epsilon, tol, delta_
 def main() : 
     epsilon = 1e-10
     approx_solution.comparaison_A_B_C()
+    n_sol_départ = 10
     N = 100
     tol= 0.02 ## tolérance pour savoir si u est constante ou pas
     tau = 0.24
@@ -170,21 +181,33 @@ def main() :
     n_runs=200
     n_steps=50
     delta_s=0.01
-
+    
     if not os.path.exists("data/solutions.json"):
         runs_conv=approx_solution.multi_start(n_runs,N,tau, rho,epsilon, tol) ## enregistre ses solutions dans data/solutions.json
         if len(runs_conv)==0:
             print("Aucune solution intiale non constante")
             return
-    sol_stock, params_stock = utils.load_solutions()
 
-    sol_branchs, params_branchs = [], []
-    print(f"Lancement de la continuation à partir de {len(sol_stock)} solutions")
-    for X_init, params_init in zip(sol_stock, params_stock): ## une branche par solution stockée
+    sol_stock, params_stock = utils.load_solutions()
+    sol_branchs, params_branchs = [], []   
+
+    n = min(n_sol_départ, len(sol_stock))
+    indices = np.random.default_rng().choice(len(sol_stock), size=n, replace=False)
+    
+    sol = [sol_stock[i] for i in indices]
+    params = [params_stock[i] for i in indices]
+
+    print(f"Lancement de la continuation à partir de {len(sol)} solutions")
+    for X_init, params_init in zip(sol, params): ## une branche par solution stockée
         print(f"Exploration d'une nouvelle branche")
-        sol, valeurs_params, branches_filles = methode_avec_continuation(X_init, params_init, n_steps, epsilon, tol, delta_s)
-        
-        if len(sol) > 0 :
+        ## on part dans les deux sens, puis on recolle les deux moitiés de la branche
+        sol_moins, params_moins, filles_moins = methode_avec_continuation(X_init, params_init, n_steps, epsilon, tol, delta_s, sens=-1)
+        sol_plus, params_plus, filles_plus = methode_avec_continuation(X_init, params_init, n_steps, epsilon, tol, delta_s, sens=1)
+        sol = sol_moins[::-1] + [X_init] + sol_plus
+        valeurs_params = params_moins[::-1] + [params_init] + params_plus
+        branches_filles = filles_moins + filles_plus
+
+        if len(sol) > 1 :
             sol_branchs.append(sol)
             params_branchs.append(valeurs_params)
         for sol_f, params_f in branches_filles :
