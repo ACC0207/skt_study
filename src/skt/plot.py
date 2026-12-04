@@ -461,7 +461,6 @@ def plot_monotone_branch_validation(tableau_sol_d2, params=None):
 
   # 3. Stricte monotonicité : min v'(x) sur ]0, 1[
   ax_dv.plot(d2_phys, dv_min_phys, "-", color="navy", lw=1.8)
-  ax_dv.axhline(0.0, color="crimson", ls="--", lw=1.0, label=r"Seuil $v' = 0$")
   ax_dv.axvline(d2_crit, color="gray", ls=":", lw=1.0)
   ax_dv.set(xlabel=r"$d_2$", ylabel=r"$\min_{x \in ]0,1[} v'(x)$", title=r"Stricte croissance de $v(x)$ sur $]0,1[$")
   ax_dv.set_ylim(-1e-4, None)

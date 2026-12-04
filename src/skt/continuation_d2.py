@@ -178,7 +178,7 @@ def methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol, delta_
         path ="data/solutions.json"
     
     if not os.path.exists(path):
-        runs_conv=approx_solution.multi_start(n_runs,N,tau, rho,epsilon, tol) ## enregistre ses solutions dans data/solutions.json
+        runs_conv=approx_solution.multi_start(n_runs,N,tau, rho,epsilon, tol, path=path) ## enregistre ses solutions dans data/solutions.json
         if len(runs_conv)==0:
             print("Aucune solution intiale non constante")
             return [], []
@@ -209,7 +209,7 @@ def methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol, delta_
 def main() : 
     epsilon = 1e-10
     approx_solution.comparaison_A_B_C()
-    N = 500
+    N = 80
     tol= 0.001 ## tolérance pour savoir si u est constante ou pas
     tau = 0.24
     rho = 1.3
@@ -219,16 +219,16 @@ def main() :
     n_steps=1000
     delta_s=0.0015
 
-    exploration_data = True
+    exploration_data = False
 
     tableau_sol_d2, bifurcations = methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol, delta_s, exploration_data=exploration_data)
     sol_branchs = [sol for sol, _ in tableau_sol_d2]
     d2_branchs = [d2 for _, d2 in tableau_sol_d2]
     plot.plot_bifurcation_diagram(sol_branchs, d2_branchs, bifurcations)
-    if len(bifurcations) > 0:
-        plot.viz_solutions([X for X, _ in bifurcations], [d2 for _, d2 in bifurcations], n_max=len(bifurcations))
+    #if len(bifurcations) > 0:
+        #plot.viz_solutions([X for X, _ in bifurcations], [d2 for _, d2 in bifurcations], n_max=len(bifurcations))
     #plot.plot_complete_bifurcation_analysis(tableau_sol_d2, params)
-    #plot.plot_monotone_branch_validation(tableau_sol_d2, params)
+    plot.plot_monotone_branch_validation(tableau_sol_d2, params)
     
 
 if __name__ == "__main__":
