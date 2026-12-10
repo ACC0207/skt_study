@@ -240,12 +240,16 @@ def plot_complete_bifurcation_analysis(tableau_sol_d2, params=None):
     fig, axes = plt.subplots(2, 2, figsize=(14, 9))
     ax_v0, ax_tau, ax_vmin, ax_prof = axes.flat
 
-    for idx, (sol, d2) in enumerate(tableau_sol_d2, start=1):
-        if len(sol) == 0:
-            continue
+    ## branches triées par mode, puis v(0) minimal avant v(0) maximal, la solution constante à la fin
+    branches = [(sol, d2) for sol, d2 in tableau_sol_d2 if len(sol) > 0]
+    branches.sort(key=lambda b: branch_sort_key(b[0]))
+
+    for sol, d2 in branches:
         s = np.asarray(sol)
         d2_arr = np.asarray(d2)
-        branch_label = f"B{idx} — {classify_branch_mode(s)}"
+        branch_label = classify_branch_mode(s)
+        k_mode, v0_minimal = mode_and_sens(s)
+        constante = k_mode == 0
 
         v0_vals = s[:, 0] + 2.0 * np.sum(s[:, 1:-1], axis=1)
         tau_vals = s[:, -1]
@@ -262,7 +266,7 @@ def plot_complete_bifurcation_analysis(tableau_sol_d2, params=None):
         # Sélection des points physiquement admissibles (v > 0 et tau > 0)
         pos_idx = np.where((vmin_vals > 0.0) & (tau_vals > 0.0))[0]
 
-        if len(pos_idx) > 0 and "v'(0)>0" in branch_label:
+        if len(pos_idx) > 0 and v0_minimal and not constante:
             # Point à d2 minimal (régime de couche limite / spike)
             # Échantillonnage à 40% de l'intervalle d'existence positif de chaque mode
             d2_mid = 0.4 * np.max(d2_arr[pos_idx])
@@ -286,7 +290,7 @@ def plot_complete_bifurcation_analysis(tableau_sol_d2, params=None):
                     color=color,
                     lw=1.8,
                     label=(
-                        rf"B{idx} ($d_2={d2_arr[t_idx]:.4f}$,"
+                        rf"{branch_label.split(',')[0]} ($d_2={format_d2(d2_arr[t_idx])}$,"
                         rf" $\tau={tau_vals[t_idx]:.3f}$)"
                     ),
                 )
@@ -298,7 +302,7 @@ def plot_complete_bifurcation_analysis(tableau_sol_d2, params=None):
 
     ax_v0.axhline(0, color="black", ls=":", lw=0.8)
     ax_v0.set(
-        xlabel=r"$d_2$", ylabel=r"$v(0)$", title=r"Bifurcation : $v(0)$ vs $d_2$"
+        xlabel=r"$d_2$", ylabel=r"$v(0)$", title=r"Diagramme de continuation : $v(0)$ en fonction de $d_2$"
     )
     ax_v0.legend(frameon=False, fontsize=8, loc="upper right")
 
@@ -315,7 +319,7 @@ def plot_complete_bifurcation_analysis(tableau_sol_d2, params=None):
         ylabel=r"$\min_{x \in [0,1]} v(x)$",
         title=r"Positivité globale de $v(x)$",
     )
-    ax_vmin.legend(frameon=False, fontsize=8, loc="lower left")
+    ax_vmin.legend(frameon=False, fontsize=8, loc="center right")
 
     ax_prof.axhline(0, color="crimson", ls="--", lw=0.8)
     ax_prof.set(
@@ -325,7 +329,7 @@ def plot_complete_bifurcation_analysis(tableau_sol_d2, params=None):
         title=r"Profils $v(x)$ : couches limites ($d_2 \to 0$) et régime intermédiaire",
     )
     ax_prof.legend(
-        bbox_to_anchor=(1.02, 1.0), loc="upper left", frameon=False, fontsize=8
+        bbox_to_anchor=(0.5, -0.14), loc="upper center", ncol=2, frameon=False, fontsize=8
     )
 
     for ax in axes.flat:
@@ -371,17 +375,39 @@ def get_lou_ni_regime_label(params):
     return f"{regime} | A={A:.2f} ({cas}) | a2/pi^2 = {d2_crit:.4f}"
 
 
-def classify_branch_mode(sol_branch):
-    """Détermine le mode k en comptant les oscillations autour de la moyenne près de l'extinction."""
+def mode_and_sens(sol_branch, tol_const=1e-8):
+    """Renvoie (k, v0_minimal) pour une branche, avec k = 0 pour la solution constante."""
     s = np.asarray(sol_branch)
     # On se place à 75% de la branche (régime lisse loin de la couche limite d2 -> 0)
     u_ref = s[int(0.75 * len(s)), :-1]
+    if np.max(np.abs(u_ref[1:])) < tol_const:
+        return 0, True
     x = np.linspace(0.0, 1.0, 500)
     v_x = utils.eval_cos_series(u_ref, x)
     # Nombre de fois où v(x) traverse sa moyenne v_0 = u_ref[0]
     mode_k = int(np.sum(np.diff(np.sign(v_x - u_ref[0])) != 0))
-    sens = "v'(0)>0" if v_x[10] > v_x[0] else "v'(0)<0"
-    return f"Mode {max(1, mode_k)} ({sens})"
+    return max(1, mode_k), bool(v_x[10] > v_x[0])
+
+def classify_branch_mode(sol_branch):
+    """Étiquette d'une branche : mode k et position du minimum (v(0) minimal ou maximal)."""
+    k, v0_minimal = mode_and_sens(sol_branch)
+    if k == 0:
+        return "Solution constante"
+    if k == 1:
+        return "Mode 1, croissante" if v0_minimal else "Mode 1, décroissante"
+    return f"Mode {k}, $v(0)$ minimal" if v0_minimal else f"Mode {k}, $v(0)$ maximal"
+
+def branch_sort_key(sol_branch):
+    """Ordre d'affichage : par mode, v(0) minimal avant maximal, la solution constante en dernier."""
+    k, v0_minimal = mode_and_sens(sol_branch)
+    return (k == 0, k, not v0_minimal)
+
+def format_d2(d2):
+    """Écrit d2 en notation scientifique quand il est petit (pour les légendes)."""
+    if d2 >= 1e-3:
+        return f"{d2:.4f}"
+    mantisse, exposant = f"{d2:.1e}".split("e")
+    return rf"{mantisse} \cdot 10^{{{int(exposant)}}}"
 
 ## plot notebook
 
@@ -413,7 +439,7 @@ def plot_monotone_branch_validation(tableau_sol_d2, params=None):
   for sol, d2 in tableau_sol_d2:
     if len(sol) == 0:
       continue
-    if classify_branch_mode(sol) == "Mode 1 (v'(0)>0)":
+    if classify_branch_mode(sol) == "Mode 1, croissante":
       target_branch = (np.asarray(sol), np.asarray(d2))
       break
 

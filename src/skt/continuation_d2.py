@@ -184,7 +184,7 @@ def methode_avec_continuation(n_runs, n_steps, N, tau, rho, epsilon, tol, delta_
             return [], []
     
     sol_stock, params_stock = utils.load_solutions(path)
-    if len(sol_stock) > 0 and (len(sol_stock[0]) - 1) != N:
+    if any(len(X) - 1 != N for X in sol_stock): ## toutes les solutions doivent avoir N modes
         sol_stock, params_stock = approx_solution.upgrade_to_N(N, path=path)
     tableau_sol_d2=[]
     bifurcations = [] ## points de bifurcation (X_bif, d2_bif) de toutes les branches
@@ -227,7 +227,7 @@ def main() :
     plot.plot_bifurcation_diagram(sol_branchs, d2_branchs, bifurcations)
     #if len(bifurcations) > 0:
         #plot.viz_solutions([X for X, _ in bifurcations], [d2 for _, d2 in bifurcations], n_max=len(bifurcations))
-    #plot.plot_complete_bifurcation_analysis(tableau_sol_d2, params)
+    plot.plot_complete_bifurcation_analysis(tableau_sol_d2, params)
     plot.plot_monotone_branch_validation(tableau_sol_d2, params)
     
 

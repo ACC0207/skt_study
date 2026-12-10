@@ -84,7 +84,7 @@ def multi_start(n_runs, N, tau, rho, epsilon, tol, afficher=True, path="data/sol
                 u = newton.newton(H_DH, X, epsilon, newton.norme_l1_nu_d2_fixe)
         except np.linalg.LinAlgError:
             u = None
-        if (u is not None and np.all(np.isfinite(u)) and is_positive(u) and not is_u_constant(u, tol)): ## ajout optionnel si on veut des solutions non constantes
+        if (u is not None and np.all(np.isfinite(u)) and is_positive(u)):# and not is_u_constant(u, tol)): ## ajout optionnel si on veut des solutions non constantes
             runs_conv.append((X_init, u))
     n_conv = len(runs_conv)
     if n_conv > 0:

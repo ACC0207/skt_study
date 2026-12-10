@@ -235,6 +235,7 @@ def main():
         print(f"Y  = {y_val:.4e}")
         print(f"Z1 = {z1_val:.4e}")
         print(f"Z2 = {z2_val:.4e}")
+        #plot.plot_sol_cap(x_barre, y_val, z1_val, z2_val, r_star,True)
 
 
 if __name__ == "__main__":
