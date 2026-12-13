@@ -527,7 +527,7 @@ def plot_mode2_translation(X_1, X_5, p):
   """Figure 4.2 : les deux solutions de mode 2 (X_1 : minimum aux bords, X_5 : maximum aux bords)
   et, pour X_5, le vecteur singulier du bloc impair de DH associé à la plus petite valeur
   singulière, comparé à la dérivée v_barre' (translation presque admissible du creux intérieur)."""
-  from skt.cap import H_DH  ## import local : cap importe déjà plot
+  from skt.cap import H_DH  
 
   x = np.linspace(0, 1, 500)
   fig, (ax, ax_h) = plt.subplots(1, 2, figsize=(12, 4.5))
