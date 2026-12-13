@@ -21,6 +21,11 @@
 \date{Septembre - Décembre 2026}
 \maketitle
 
+\begin{quote}
+\itshape
+Ce rapport porte sur un système limite issu du modèle SKT, qui décrit deux espèces en compétition. En calculant numériquement des solutions approchées de ce système, on observe qu'en dehors de la solution constante, elles se déduisent toutes d'une solution monotone par réflexion et changement d'échelle, et on ne trouve pas de bifurcation entre leurs branches. On prouve aussi, à l'aide d'une preuve assistée par ordinateur, l'existence d'une solution exacte près de six de ces solutions approchées.
+\end{quote}
+
 \section*{I. Présentation de l'étude}
 
 On part du système SKT, issu du système de Lotka-Volterra :
@@ -73,13 +78,13 @@ v > 0 \quad\text{dans } \Omega, \quad\text{    } \partial_\nu v = 0 \quad\text{s
 \tag{1.4}
 \end{equation*}
 
-Le but de ce projet est d'étudier les solutions du système limite (1.4), dans le cas où la dimension est $n = 1$ et $\Omega = (0, 1)$.
+C'est ce système limite (1.4) qui nous intéresse dans la suite, dans le cas où la dimension est $n = 1$ et $\Omega = (0, 1)$.
 
-Ces solutions ont déjà été étudiées par Lou, Ni et Yotsutani \cite{ref-lou}. Dans le cas $B < C$, ils montrent qu'il n'y a pas de solution non constante si $d_2 \geq a_2/\pi^2$, et donnent selon la valeur de $A$ des intervalles de $d_2$ sur lesquels il existe une solution monotone. Pour $A \geq \frac{B+C}{2}$, ils décrivent aussi le comportement de ces solutions quand $d_2 \to 0$ et quand $d_2 \to a_2/\pi^2$. Ces résultats sont détaillés en partie III. 2. 1.
+Ses solutions ont déjà été étudiées par Lou, Ni et Yotsutani \cite{ref-lou}. Dans le cas $B < C$, ils montrent qu'il n'y a pas de solution non constante si $d_2 \geq a_2/\pi^2$, et donnent selon la valeur de $A$ des intervalles de $d_2$ sur lesquels il existe une solution monotone. Pour $A \geq \frac{B+C}{2}$, ils décrivent aussi le comportement de ces solutions quand $d_2 \to 0$ et quand $d_2 \to a_2/\pi^2$. Ces résultats sont détaillés en partie III. 2. 1.
 
-On cherche ici à comprendre plus précisément à quoi ressemblent les solutions pour un $d_2$ quelconque, combien il y en a, et si elles sont reliées entre elles. On souhaite aussi certifier l'existence de solutions exactes près des solutions approchées.
+On cherche ici à comprendre plus précisément à quoi ressemblent les solutions pour un $d_2$ quelconque, combien il y en a, et si elles sont reliées entre elles.
 
-Dans la partie II, on calcule des solutions approchées par méthode spectrale. Dans la partie III, on les suit par continuation quand $d_2$ varie, puis quand tous les paramètres varient, et on cherche d'éventuelles bifurcations. Dans la partie IV, on prouve l'existence de solutions exactes à l'aide d'une preuve assistée par ordinateur.
+Dans la partie II, on calcule des solutions approchées par méthode spectrale. Dans la partie III, on les suit par continuation quand $d_2$ varie, puis quand tous les paramètres varient, et on cherche d'éventuelles bifurcations. Dans la partie IV, on présente la preuve assistée par ordinateur, basée sur le théorème de Newton-Kantorovitch.
 
 \section*{II. Obtention de solutions approchées}
 
@@ -133,7 +138,7 @@ Pour résoudre (1.4) de manière approchée, on cherche un couple $(v, \tau)$ te
 H(v, \tau) = 0 & \text{dans } \Omega, \\[6pt]
 \partial_\nu v = 0 & \text{sur } \partial\Omega.
 \end{cases}
-\tag{1.5}
+\tag{2.1}
 \end{equation*}
 
 On n'inclut pas la contrainte $v > 0$ dans cette formulation : on vérifie ensuite si les solutions obtenues sont positives. Les conditions de Neumann sont automatiquement vérifiées dans la base des cosinus.
@@ -159,9 +164,9 @@ G_N(\mathbf{v}, \tau) = a_1 w_0 - b_1 \tau (M_{\mathbf{w}}\mathbf{w})_0 - c_1,
 
 où $\mathbf{w}$ est l'inverse approché de $\mathbf{v}$. On résout ce système par la méthode de Newton, pour obtenir des solutions approchées $(\mathbf{v}, \tau) \in \mathbb{R}^{N} \times \mathbb{R}$.
 
-Pour initialiser l'algorithme de Newton avec une solution $\mathbf{v}$, on fait le choix de prendre un coefficient $v_0 > 0$ tiré aléatoirement dans $[1, 3]$ puisqu'on cherche des solutions positives. Pour le k-ième coefficient, on tire aléatoirement une valeur dans [-1, 1] que l'on divise par $\rho^k$ pour respecter la décroissance spectrale.
+Pour initialiser l'algorithme de Newton avec une solution $\mathbf{v}$, on fait le choix de prendre un coefficient $v_0 > 0$ tiré aléatoirement dans $[1, 3]$ puisqu'on cherche des solutions positives. Pour le $k$-ième coefficient, on tire aléatoirement une valeur dans $[-1, 1]$ que l'on divise par $\rho^k$ pour respecter la décroissance spectrale.
 
-Dans l'implémentation, on fixe initialement $\rho = 1{,}3$ et $N=50$ coefficients. Néanmoins, les observations faites nous conduiront à augmenter le nombre de coefficients notamment pour $d_2$ proche de 0. Dans la sous-partie suivante, on illustre ce résultat avec une figure.
+Dans l'implémentation, on fixe initialement $\rho = 1{,}3$ et $N=50$ coefficients. Néanmoins, les observations faites nous conduiront à augmenter le nombre de coefficients notamment pour $d_2$ proche de 0. Dans la sous-partie suivante, on illustre ce point avec une figure.
 
 \subsection*{II. 3. Décroissance des coefficients et choix de $N$}
 
@@ -180,11 +185,11 @@ Cela s'explique par la couche limite qui apparaît en $x = 0$ quand $d_2 \to 0$ 
 
 \subsection*{III. 1. Éléments théoriques pour l'étude de bifurcations}
 
-On cherche à suivre des branches de solutions non constantes de $(1.5)$ lorsqu'un paramètre $\lambda \in \mathbb{R}$ varie (ici $\lambda = d_2$). Deux difficultés peuvent apparaître : les points de retournement, où la différentielle par rapport à l'état devient singulière, et les points de branchement, où plusieurs branches se croisent (bifurcations fourche ou transcritique). Dans la suite, le terme bifurcation désigne un point de branchement. Pour les traiter, on se place dans un cadre augmenté et on utilise la méthode de \textbf{continuation par pseudo-longueur d'arc}, en s'inspirant de ce qui est décrit par Maxime Breden dans \cite{ref-bred-cont}.
+On cherche à suivre des branches de solutions non constantes de $(2.1)$ lorsqu'un paramètre $\lambda \in \mathbb{R}$ varie (ici $\lambda = d_2$). Deux difficultés peuvent apparaître : les points de retournement, où la différentielle par rapport à l'état devient singulière, et les points de branchement, où plusieurs branches se croisent (bifurcations fourche ou transcritique). Dans la suite, le terme bifurcation désigne un point de branchement. Pour les traiter, on se place dans un cadre augmenté et on utilise la méthode de \textbf{continuation par pseudo-longueur d'arc}, en s'inspirant de ce qui est décrit par Maxime Breden dans \cite{ref-bred-cont}.
 
 \subsubsection*{III. 1. 1. Présentation du système augmenté et de l'algorithme de continuation}
 
-On travaille avec $N$ modes. On note $X = (\mathbf{v}, \tau) \in \mathbb{R}^{N+1}$ le vecteur d'état et $W = (X, \lambda) \in \mathbb{R}^{N+2}$ la variable augmentée. On note encore $H = (F_N, G_N)$ l'approximation de la partie II. 2, où $\lambda$ est maintenant une variable. Le système $(1.5)$ tronqué s'écrit alors $H(W) = H(X, \lambda) = 0$, avec $H : \mathbb{R}^{N+2} \to \mathbb{R}^{N+1}$ de matrice jacobienne :
+On travaille avec $N$ modes. On note $X = (\mathbf{v}, \tau) \in \mathbb{R}^{N+1}$ le vecteur d'état et $W = (X, \lambda) \in \mathbb{R}^{N+2}$ la variable augmentée. On note encore $H = (F_N, G_N)$ l'approximation de la partie II. 2, où $\lambda$ est maintenant une variable. Le système $(2.1)$ tronqué s'écrit alors $H(W) = H(X, \lambda) = 0$, avec $H : \mathbb{R}^{N+2} \to \mathbb{R}^{N+1}$ de matrice jacobienne :
 \[
 DH(W) = \Big[ D_X H(X, \lambda) \;\Big|\; \partial_\lambda H(X, \lambda) \Big] \in \mathbb{R}^{(N+1) \times (N+2)}.
 \]
@@ -226,7 +231,7 @@ La forme de la jacobienne étendue $(3.2)$ permet de distinguer les points de re
 
 La preuve est donnée en annexe A. 1.
 
-En pratique, on ne connaît pas la tangente exacte $(\dot{W}^*)^T$ : on la remplace dans $(3.2)$ par la tangente $\dot{W}_k^T$ calculée au pas précédent. Le long d'une branche régulière, la tangente varie continûment ($\dot{W}_k \to \dot{W}^*$ quand $\Delta s \to 0$), donc $DH_{\text{ext}}(W_{k+1})$ reste inversible si $\Delta s$ est assez petit. On détecte donc le passage d'une bifurcation entre $W_k$ et $W_{k+1}$ en regardant le signe de $\det DH_{\text{ext}}(W_{k+1})$. Quand ce signe change, on calcule la SVD de $DH(W_{k+1}) \in \mathbb{R}^{(N+1) \times (N+2)}$ (de valeurs singulières $\sigma_1 \ge \dots \ge \sigma_N \ge \sigma_{N+1} \ge 0$) : on observe que la plus petite valeur singulière $\sigma_{N+1}$ devient proche de $0$ : le noyau de $DH$ devient de dimension $2$, et l'avant-dernière colonne $r_n \in \mathbb{R}^{N+2}$ de $V$ (la colonne associée à $\sigma_{N+1}$, la dernière étant la tangente $\dot{W}$, voir la Définition 3.1) donne une direction de ce noyau orthogonale à la branche courante.
+En pratique, on ne connaît pas la tangente exacte $(\dot{W}^*)^T$ : on la remplace dans $(3.2)$ par la tangente $\dot{W}_k^T$ calculée au pas précédent. Le long d'une branche régulière, la tangente varie continûment ($\dot{W}_k \to \dot{W}^*$ quand $\Delta s \to 0$), donc $DH_{\text{ext}}(W_{k+1})$ reste inversible si $\Delta s$ est assez petit. On détecte donc le passage d'une bifurcation entre $W_k$ et $W_{k+1}$ en regardant le signe de $\det DH_{\text{ext}}(W_{k+1})$. Quand ce signe change, on calcule la SVD de $DH(W_{k+1}) \in \mathbb{R}^{(N+1) \times (N+2)}$ (de valeurs singulières $\sigma_1 \ge \dots \ge \sigma_N \ge \sigma_{N+1} \ge 0$). Si c'est une bifurcation, la plus petite valeur singulière $\sigma_{N+1}$ est proche de $0$ : le noyau de $DH$ est presque de dimension $2$, et l'avant-dernière colonne $r_n \in \mathbb{R}^{N+2}$ de $V$ (la colonne associée à $\sigma_{N+1}$, la dernière étant la tangente $\dot{W}$, voir la Définition 3.1) donne une direction de ce noyau orthogonale à la branche courante.
 
 Dans un premier temps, on se contente de détecter ces changements de signe, et la continuation reste sur la même branche. Dans la partie III. 2. 3, on essaie aussi de changer de branche en relançant la continuation dans la direction $r_n$.
 
@@ -244,11 +249,11 @@ ce qui donne $A = 4$, $B = 1$ et $C = 6$, et en particulier $\frac{B+C}{2} \le A
 \textbf{Théorème 3.3 (Lou, Ni \& Yotsutani \cite{ref-lou}).} \emph{On suppose $B < C$.}
 
 \begin{enumerate}
-\item \emph{Si $d_2 \ge \frac{a_2}{\pi^2}$, $(1.5)$ n'a pas de solution positive non constante.}
+\item \emph{Si $d_2 \ge \frac{a_2}{\pi^2}$, $(2.1)$ n'a pas de solution positive non constante.}
 \item \emph{Si $d_2 < \frac{a_2}{\pi^2}$, l'existence de solutions monotones dépend de $A$ :}
 
 \begin{itemize}
-\item \emph{si $A \le B$, $(1.5)$ n'a pas de solution positive non constante ;}
+\item \emph{si $A \le B$, $(2.1)$ n'a pas de solution positive non constante ;}
 \item \emph{si $\frac{B+C}{2} \le A$, pour tout $d_2 \in \left(0, \frac{a_2}{\pi^2}\right)$ il existe une solution positive $(v, \tau)$ avec $v$ strictement croissante sur $(0, 1)$ ;}
 \item \emph{si $B < A < \frac{B+C}{2}$, une telle solution monotone existe pour tout $d_2 \in \left(\frac{B+C-2A}{C-B}\frac{a_2}{\pi^2}, \frac{a_2}{\pi^2}\right)$.}
 \end{itemize}
@@ -292,7 +297,7 @@ Les diagrammes de continuation obtenus avec $N = 80$ modes sont en accord avec t
 Enfin, la Figure 3.1 trace $v(0)$ et $v(1)$ en fonction de $d_2$. Comme la solution est croissante, $v(0)$ est son minimum et $v(1)$ son maximum : on voit que $v(0) < v(1)$ sur toute la branche, et que les deux valeurs tendent vers $0$ quand $d_2 \to 1/\pi^2$. Par la symétrie $x \mapsto 1 - x$, présentée dans la sous-partie suivante, la solution décroissante a les mêmes courbes, avec $v(0)$ et $v(1)$ échangés.
 
 \textbf{Solution constante}\par\nobreak
-Le système (1.5) admet aussi des solutions constantes. En cherchant $v \equiv c$, la première équation donne $b_2 \tau = c(a_2 - c_2 c)$, et la contrainte intégrale donne $a_1 c - b_1 \tau - c_1 c^2 = 0$. Pour $c \neq 0$, on obtient
+Le système (2.1) admet aussi des solutions constantes. En cherchant $v \equiv c$, la première équation donne $b_2 \tau = c(a_2 - c_2 c)$, et la contrainte intégrale donne $a_1 c - b_1 \tau - c_1 c^2 = 0$. Pour $c \neq 0$, on obtient
 \[
 c^* = \frac{a_2}{c_2}\,\frac{A-B}{C-B}, \qquad \tau^* = \frac{a_2^2}{b_2 c_2}\,\frac{(A-B)(C-A)}{(C-B)^2},
 \]
@@ -306,14 +311,14 @@ On peut vérifier qu'aucune branche ne part de la solution constante. Pour $\fra
 
 Avec des initialisations aléatoires, on trouve aussi des solutions non monotones. En les suivant par continuation, on obtient d'autres branches, non reliées à la branche monotone de la partie précédente, qui existent pour $d_2$ inférieur à un seuil de la forme $a_2/(k\pi)^2$. Cela s'explique par une invariance d'échelle de l'opérateur différentiel, compatible avec les conditions de Neumann homogènes, établie dans \cite{ref-lou} (Section 5, éq. $(5.11)$ et Proposition $5.4$).
 
-\textbf{Définition 3.4 (Mode $k$).} \emph{Une solution non constante $(v, \tau)$ de $(1.5)$ sur $\Omega = (0, 1)$ est dite de \textbf{mode $k \in \mathbb{N}^*$} si $v'$ s'annule exactement $k-1$ fois sur $(0, 1)$.}
+\textbf{Définition 3.4 (Mode $k$).} \emph{Une solution non constante $(v, \tau)$ de $(2.1)$ sur $\Omega = (0, 1)$ est dite de \textbf{mode $k \in \mathbb{N}^*$} si $v'$ s'annule exactement $k-1$ fois sur $(0, 1)$.}
 
 Les $k-1$ extrema intérieurs découpent $(0,1)$ en $k$ sous-intervalles, sur lesquels $v$ est alternativement strictement croissante et strictement décroissante. En termes de coefficients, cela correspond à une harmonique $\cos(k\pi x)$ dominante, associée à la valeur propre $\lambda_k = (k\pi)^2$ du laplacien de Neumann.
 
 \textbf{Proposition 3.5 (Invariance par réflexion et loi d'échelle).} \emph{Soit $(v_1, \tau)$ une solution positive monotone de mode $1$ pour un coefficient de diffusion $d_2(1) \in (0, a_2/\pi^2)$.}
 
 \begin{enumerate}
-\item \emph{Le problème $(1.5)$ est invariant par $x \mapsto 1 - x$ : si $(v, \tau)$ est solution, alors $(\tilde{v}, \tau)$ avec $\tilde{v}(x) = v(1 - x)$ est aussi solution, pour les mêmes paramètres.}
+\item \emph{Le problème $(2.1)$ est invariant par $x \mapsto 1 - x$ : si $(v, \tau)$ est solution, alors $(\tilde{v}, \tau)$ avec $\tilde{v}(x) = v(1 - x)$ est aussi solution, pour les mêmes paramètres.}
 \item \emph{Pour tout $k \ge 2$, on recolle $k$ copies de $v_1$, alternativement retournées, sur les sous-intervalles $I_j = [j/k, (j+1)/k]$ ($j \in \{0, \dots, k-1\}$) :}
 \[
 v_k(x) =
@@ -323,7 +328,7 @@ v_1(j + 1 - kx) & \text{si } j \text{ est impair.}
 \end{cases}
 \]
 
-\emph{Alors $(v_k, \tau)$, avec \textbf{le même $\tau$}, est une solution de mode $k$ de $(1.5)$ pour le coefficient de diffusion :}
+\emph{Alors $(v_k, \tau)$, avec \textbf{le même $\tau$}, est une solution de mode $k$ de $(2.1)$ pour le coefficient de diffusion :}
 \begin{equation*}
 d_2(k) = \frac{d_2(1)}{k^2}.
 \tag{3.3}
@@ -364,21 +369,21 @@ La justification est donnée en annexe A. 2.
 \end{figure}
 
 \textbf{Validation numérique}\par\nobreak
-Les branches des figures 3.5 à 3.7 sont obtenues à partir de $9$ solutions approchées calculées pour $d_2 = 0{,}005$ : pour chaque mode $k \in \{1, 2, 3, 4\}$, les deux solutions données par la Proposition 3.5, et la solution constante. Les points noirs sont les solutions dont les profils sont tracés sur la figure 3.8.
+Les branches des Figures 3.5 à 3.7 sont obtenues à partir de $9$ solutions approchées calculées pour $d_2 = 0{,}005$ : pour chaque mode $k \in \{1, 2, 3, 4\}$, les deux solutions données par la Proposition 3.5, et la solution constante. Les points noirs sont les solutions dont les profils sont tracés sur la Figure 3.8.
 
-Avec $N=80$ harmoniques, on retrouve là encore les résultats attendus. Sur la figure 3.5, les deux branches d'un même mode sont distinctes, mais en traçant $\tau$ en fonction de $d_2$ (figure 3.6), elles se superposent : on n'obtient plus que $4$ courbes, une par mode, et la droite $\tau = 0{,}24$ de la solution constante. Cela vient de la construction de la Proposition 3.5 : à partir d'une solution croissante $v_1$, on obtient deux solutions de mode $k$, en recollant soit $v_1$, soit la solution retournée $\tilde{v}_1(x) = v_1(1 - x)$, et ces deux solutions ont le même $\tau$. Pour $k$ impair, elles se déduisent l'une de l'autre par $x \mapsto 1 - x$. Pour $k$ pair, chacune est symétrique par rapport à $x = 1/2$, et les deux solutions sont différentes : l'une a son minimum aux bords, l'autre son maximum. La solution constante existe pour tout $d_2$, et comme prévu par la remarque de la partie III. 2. 1, on n'observe aucune branche qui s'en détache.
+Avec $N=80$ harmoniques, on retrouve là encore les résultats attendus. Sur la Figure 3.5, les deux branches d'un même mode sont distinctes, mais en traçant $\tau$ en fonction de $d_2$ (Figure 3.6), elles se superposent : on n'obtient plus que $4$ courbes, une par mode, et la droite $\tau = 0{,}24$ de la solution constante. Cela vient de la construction de la Proposition 3.5 : à partir d'une solution croissante $v_1$, on obtient deux solutions de mode $k$, en recollant soit $v_1$, soit la solution retournée $\tilde{v}_1(x) = v_1(1 - x)$, et ces deux solutions ont le même $\tau$. Pour $k$ impair, elles se déduisent l'une de l'autre par $x \mapsto 1 - x$. Pour $k$ pair, chacune est symétrique par rapport à $x = 1/2$, et les deux solutions sont différentes : l'une a son minimum aux bords, l'autre son maximum. La solution constante existe pour tout $d_2$, et comme prévu par la remarque de la partie III. 2. 1, on n'observe aucune branche qui s'en détache.
 
 Si on autorise $v$ et $\tau$ à devenir négatifs, les branches se prolongent au-delà des seuils $(3.4)$ vers des solutions non physiques ($v < 0$ et $\tau < 0$). En cherchant près des frontières $v(0) = 0$ et $\tau = 0$, on n'a trouvé aucune solution qui change de signe. Cela s'explique par la contrainte $G(v, \tau) = 0$ : si $\tau \neq 0$ et qu'une solution régulière $v$ s'annule en un point de $[0, 1]$, l'intégrale $\int_0^1 \frac{1}{v(x)}\left(a_1 - b_1 \frac{\tau}{v(x)} - c_1 v(x)\right)\mathrm{d}x$ diverge. Une solution régulière ne peut donc pas changer de signe, et le passage vers les valeurs négatives ne peut se faire qu'en passant par $(v, \tau) = (0, 0)$, aux seuils $d_2 = a_2/(k\pi)^2$.
 
-On a aussi utilisé le test du signe de $\det DH_{\text{ext}}$ décrit en III. 1. 2 pour chercher d'éventuelles bifurcations. Quand on prolonge les branches vers les solutions négatives, il détecte un changement de signe au passage du seuil $d_2 = a_2/(k\pi)^2$, c'est-à-dire au moment où la branche passe par $(v, \tau) = (0, 0)$. Ce changement de signe ne correspond pas à une bifurcation : en ce point $v$ s'annule, donc $H$ n'est pas défini, et $\sigma_{N+1}$ n'y est pas petit. Entre ces seuils, dans le domaine $v > 0$, $\tau > 0$, ainsi que sur la branche constante, aucun changement de signe n'est détecté : on n'observe donc pas de bifurcation sur les branches calculées. Un seul changement de signe avec $\sigma_{N+1}$ petit apparaît pour $d_2 \approx 2 \cdot 10^{-4}$ sur les deux branches de mode $3$, mais il se trouve dans la zone où $N = 80$ ne suffit plus (voir II. 3), et on ne peut pas conclure.
+On a aussi utilisé le test du signe de $\det DH_{\text{ext}}$ décrit en III. 1. 2 pour chercher d'éventuelles bifurcations. Quand on prolonge les branches vers les solutions négatives, il détecte un changement de signe au passage du seuil $d_2 = a_2/(k\pi)^2$, c'est-à-dire au moment où la branche passe par $(v, \tau) = (0, 0)$. Ce changement de signe ne correspond pas à une bifurcation entre branches de solutions positives : en ce point $v$ s'annule, donc $H$ n'est pas défini. C'est le point d'où part la branche : en $v = 0$, $D_v F = d_2 \Delta + a_2 \operatorname{Id}$ est singulière exactement pour $d_2 = a_2/(k\pi)^2$, et on observe d'ailleurs que $\sigma_{N+1}$ tend vers $0$ quand on s'approche du seuil. Entre ces seuils, dans le domaine $v > 0$, $\tau > 0$, ainsi que sur la branche constante, aucun changement de signe n'est détecté : on n'observe donc pas de bifurcation sur les branches calculées. Un seul changement de signe avec $\sigma_{N+1}$ petit apparaît pour $d_2 \approx 2 \cdot 10^{-4}$ sur les deux branches de mode $3$, mais il se trouve dans la zone où $N = 80$ ne suffit plus (voir II. 3), et on ne peut pas conclure.
 
-Enfin, la figure 3.8 montre une solution de chaque mode (celle qui a son minimum en $x = 0$), toutes pour $\tau = 0{,}182$ : les solutions de mode $k$ ont bien $k-1$ extrema sur $(0, 1)$, et on retrouve la relation $(3.3)$, avec $d_2 = 0{,}0404$ pour le mode $1$, puis $0{,}0101 \approx 0{,}0404/4$, $0{,}0045 \approx 0{,}0404/9$ et $0{,}0025 \approx 0{,}0404/16$. Le profil en pointillés est la solution croissante de mode $1$ pour $d_2 \approx 1{,}1 \cdot 10^{-5}$ : elle est proche de la solution constante $0{,}6$, sauf dans la couche limite en $x = 0$.
+Enfin, la Figure 3.8 montre une solution de chaque mode (celle qui a son minimum en $x = 0$), toutes pour $\tau = 0{,}182$ : les solutions de mode $k$ ont bien $k-1$ extrema sur $(0, 1)$, et on retrouve la relation $(3.3)$, avec $d_2 = 0{,}0404$ pour le mode $1$, puis $0{,}0101 \approx 0{,}0404/4$, $0{,}0045 \approx 0{,}0404/9$ et $0{,}0025 \approx 0{,}0404/16$. Le profil en pointillés est la solution croissante de mode $1$ pour $d_2 \approx 1{,}1 \cdot 10^{-5}$ : elle est proche de la solution constante $0{,}6$, sauf dans la couche limite en $x = 0$.
 
 \subsubsection*{III. 2. 3. Recherche de bifurcations et influence du nombre de modes}
 
-On revient ici sur le changement de signe repéré à la fin de la partie III. 2. 2 sur la branche de mode $3$, pour savoir s'il correspond à une vraie bifurcation de $(1.5)$. On relance la continuation en $d_2$ à partir des $6$ solutions de la partie IV. 4 (numérotées de la même façon sur la figure 3.9), avec le même pas, pour trois nombres de modes : $N = 50$, $N = 100$ et $N = 300$. Cette fois, quand le signe de $\det DH_{\text{ext}}$ change, on localise le point par dichotomie, puis on essaie de changer de branche en repartant dans la direction $r_n$ (voir III. 1. 2).
+On revient ici sur le changement de signe repéré à la fin de la partie III. 2. 2 sur la branche de mode $3$, pour savoir s'il correspond à une vraie bifurcation de $(2.1)$. On relance la continuation en $d_2$ à partir des $6$ solutions de la partie IV. 4 (numérotées de la même façon sur la Figure 3.9), avec le même pas, pour trois nombres de modes : $N = 50$, $N = 100$ et $N = 300$. Cette fois, quand le signe de $\det DH_{\text{ext}}$ change, on localise le point par dichotomie, puis on essaie de changer de branche en repartant dans la direction $r_n$ (voir III. 1. 2).
 
-Pour tenir compte à la fois de $v$ et de $\tau$, on trace $v(0) + \tau$ en fonction de $d_2$. La Figure 3.9 montre d'abord le diagramme complet pour $N = 300$, puis deux zooms sur la région où $d_2$ est petit. Pour chacun de ces deux zooms, les axes sont les mêmes pour les trois valeurs de $N$, et les points noirs sont les bifurcations détectées, c'est-à-dire les points où le signe de $\det DH_{\text{ext}}$ change, qui ne sont pas forcément de vraies bifurcations de $(1.5)$. Un troisième zoom, pour $N = 50$, montre ce qui se passe près de la bifurcation détectée sur la branche de mode $4$. La dernière ligne montre les solutions $v$ aux trois bifurcations détectées. Comme on ne trace que $v(0) + \tau$, deux courbes peuvent se croiser sur le diagramme sans que les solutions soient les mêmes. Pour garder un diagramme lisible, on n'y représente pas la solution constante, ni la deuxième solution des modes $3$ et $4$, qui a le même $\tau$ qu'une branche déjà tracée (Proposition 3.5).
+Pour tenir compte à la fois de $v$ et de $\tau$, on trace $v(0) + \tau$ en fonction de $d_2$. La Figure 3.9 montre d'abord le diagramme complet pour $N = 300$, puis deux zooms sur la région où $d_2$ est petit. Pour chacun de ces deux zooms, les axes sont les mêmes pour les trois valeurs de $N$, et les points noirs sont les bifurcations détectées, c'est-à-dire les points où le signe de $\det DH_{\text{ext}}$ change, qui ne sont pas forcément de vraies bifurcations de $(2.1)$. Un troisième zoom, pour $N = 50$, montre ce qui se passe près de la bifurcation détectée sur la branche de mode $4$. La dernière ligne montre les solutions $v$ aux trois bifurcations détectées. Comme on ne trace que $v(0) + \tau$, deux courbes peuvent se croiser sur le diagramme sans que les solutions soient les mêmes. Pour garder un diagramme lisible, on n'y représente pas la solution constante, ni la deuxième solution des modes $3$ et $4$, qui a le même $\tau$ qu'une branche déjà tracée (Proposition 3.5).
 
 \begin{figure}[H]
 \centering
@@ -397,7 +402,7 @@ Avant les seuils $d_2 = a_2/(k\pi)^2$ (voir III. 2. 2), on ne détecte des bifur
 
 Pour $N = 50$, après le point détecté sur la branche de mode $4$, la continuation repart dans la direction $r_n$ et on voit la courbe faire demi-tour (zoom 3). Ce n'est pas une autre bifurcation mais un point de retournement (voir Proposition 3.2) : $D_X H$ y est singulière, mais $\sigma_{N+1}$ ne s'annule pas, donc $DH$ reste surjective.
 
-Les bifurcations détectées pour $N = 50$ et $N = 100$ disparaissent donc quand on augmente $N$ : elles viennent a priori de la troncature, et non du système $(1.5)$. C'est cohérent avec la partie II. 3 : quand $d_2$ est petit, les coefficients décroissent plus lentement et il faut beaucoup de modes pour bien représenter la solution.
+Les bifurcations détectées pour $N = 50$ et $N = 100$ disparaissent donc quand on augmente $N$ : elles viennent a priori de la troncature, et non du système $(2.1)$. C'est cohérent avec la partie II. 3 : quand $d_2$ est petit, les coefficients décroissent plus lentement et il faut beaucoup de modes pour bien représenter la solution.
 
 Pour des valeurs de $d_2$ encore plus petites, $\sigma_{N+1}$ atteint l'ordre de grandeur des erreurs d'arrondi et certaines branches s'arrêtent car Newton ne converge plus. Même avec $N = 300$, on ne peut donc pas conclure dans cette région.
 
@@ -407,13 +412,11 @@ En faisant varier uniquement $d_2$, on n'a ainsi trouvé aucune bifurcation entr
 
 Jusqu'ici, on a fixé $a_1, b_1, c_1, a_2, b_2, c_2$ et fait varier seulement $d_2$, comme Lou, Ni et Yotsutani \cite{ref-lou}. On a aussi essayé d'étendre la continuation à l'ensemble des $7$ paramètres. L'ensemble des solutions est alors localement une variété de dimension $7$, et il faut choisir arbitrairement une direction dans le noyau de $DH$ pour avancer. La méthode et les observations sont détaillées en annexe A. 4. Dans la base du noyau renvoyée par la SVD, chaque direction fait varier essentiellement un seul paramètre, mais ce n'est qu'un effet de cette base : dans une autre base orthonormée du noyau, chaque direction fait varier plusieurs paramètres à la fois.
 
-Toute cette analyse multi-paramètres illustre au final la pertinence de considérer d'abord une méthode de continuation uniquement selon $d_2$ : le choix d'une direction dans un noyau de dimension $7$ reste arbitraire, alors que les résultats de la partie III. 2 (Théorème 3.3 et Proposition 3.5) décrivent directement les solutions en fonction de $d_2$.
-La motivation derrière une analyse multi-paramètres était initialement d'éventuellement trouver des bifurcations entre les différentes branches de solutions lorsque l'espace de continuation était plus grand.
-Cependant on a depuis mieux compris les solutions (voir III. 2. 2) : en dehors de la solution constante, ce sont des modes d'une solution de base, strictement croissante (ou décroissante en prenant la solution miroir), dont l'existence est garantie selon les critères décrits par Lou, Ni et Yotsutani \cite{ref-lou} (Théorème 3.3). En faisant varier uniquement $d_2$, on n'a trouvé aucune bifurcation entre ces branches qui persiste quand $N$ augmente (voir III. 2. 3), et la continuation multi-paramètres n'en a pas détecté non plus à partir des $6$ solutions testées avec $N = 80$.
+La continuation multi-paramètres n'a pas non plus détecté de bifurcation, à partir des $6$ solutions testées avec $N = 80$. Elle montre surtout l'intérêt de considérer d'abord une continuation selon $d_2$ seul : le choix d'une direction dans un noyau de dimension $7$ reste arbitraire, alors que les résultats de la partie III. 2 (Théorème 3.3 et Proposition 3.5) décrivent directement les solutions en fonction de $d_2$. En dehors de la solution constante, ce sont toutes des modes d'une solution strictement croissante, ou de la solution décroissante obtenue par $x \mapsto 1 - x$.
 
 \section*{IV. Existence de solutions exactes (Preuve assistée par ordinateur)}
 
-Dans cette partie, on prouve l'existence de solutions exactes de (1.5) près de nos solutions numériques, par une méthode de preuve assistée par ordinateur présentée par Maxime Breden \cite{ref-bred}. L'idée est de réécrire $H(X) = 0$ comme un problème de point fixe $X = X - AH(X)$, où $A$ est un inverse approché de la différentielle de $H$ en la solution numérique $\overline{X}$. On montre que cette application est une contraction d'une petite boule autour de $\overline{X}$ dans elle-même, à l'aide de bornes calculées numériquement. Le théorème de Newton-Kantorovitch donne alors une unique solution exacte dans cette boule.
+Dans cette partie, on prouve l'existence de solutions exactes de (2.1) près de nos solutions numériques, par une méthode de preuve assistée par ordinateur présentée par Maxime Breden \cite{ref-bred}. L'idée est de réécrire $H(X) = 0$ comme un problème de point fixe $X = X - AH(X)$, où $A$ est un inverse approché de la différentielle de $H$ en la solution numérique $\overline{X}$. On montre que cette application est une contraction d'une petite boule autour de $\overline{X}$ dans elle-même, à l'aide de bornes calculées numériquement. Le théorème de Newton-Kantorovitch donne alors une unique solution exacte dans cette boule.
 
 \subsection*{IV. 1. Présentation du cadre d'étude}
 
@@ -556,7 +559,7 @@ Y = \|A \overline{H}\| + c_\tau\, \eta_G, \qquad c_\tau = \|A^v_\tau\|_{\ell^1_\
 
 où $\|A \overline{H}\| = \|A_N\, \Pi^{<N} \overline{H}\| + \|\Pi^{\geq N}(d_2 \Delta)^{-1}\, \Pi^{\geq N} F(\overline{X})\|_{\ell^1_\nu}$ se calcule exactement.
 
-\emph{Remarque.} C'est le terme $c_\tau\, \eta_G$ qui domine $Y$. Il est proportionnel à $\delta = \frac{\|\tilde{w}\|\, \varepsilon}{1 - \varepsilon}$, où $\varepsilon = \|\tilde{w}\, \overline{v} - 1\|$ mesure l'erreur de l'inverse approché $\tilde{w}$ (lemme 4.1). Avec $M = N$, on a $\varepsilon \approx 10^{-5}$ et $c_\tau\, \eta_G$ est de l'ordre de $10^{-4}$, alors que $\|A \overline{H}\|$ est de l'ordre de $10^{-10}$. Avec cette valeur, la condition $2 Y Z_2 < (1 - Z_1)^2$ n'est pas vérifiée. C'est pour cela qu'on calcule $\tilde{w}$ sur $M = 4N$ modes : $\varepsilon$ diminue fortement, et donc $Y$ aussi, sans modifier $A$ ni la taille du système résolu par Newton.
+\emph{Remarque.} C'est le terme $c_\tau\, \eta_G$ qui domine $Y$. Il est proportionnel à $\delta = \frac{\|\tilde{w}\|\, \varepsilon}{1 - \varepsilon}$, où $\varepsilon = \|\tilde{w}\, \overline{v} - 1\|$ mesure l'erreur de l'inverse approché $\tilde{w}$ (lemme 4.1). Avec $M = N$, on a $\varepsilon$ de l'ordre de $10^{-5}$ et $c_\tau\, \eta_G$ est compris entre $10^{-5}$ et $10^{-4}$, alors que $\|A \overline{H}\|$ est de l'ordre de $10^{-10}$. Avec cette valeur, la condition $2 Y Z_2 < (1 - Z_1)^2$ (voir la conclusion du calcul de $Z_2$) n'est pas vérifiée. C'est pour cela qu'on calcule $\tilde{w}$ sur $M = 4N$ modes : $\varepsilon$ diminue fortement, et donc $Y$ aussi, sans modifier $A$ ni la taille du système résolu par Newton.
 
 \textbf{Calcul de $Z_1$}\par\nobreak
 On doit majorer la norme d'opérateur de $B = I - A\, DH(\overline{X})$. Comme pour $Y$, la ligne $DG(\overline{X})$ fait intervenir l'inverse exact, par $\psi(\overline{X}) = -a_1 \overline{v}^{-2} + 2 b_1 \overline{\tau}\, \overline{v}^{-3}$ et $DG_\tau(\overline{X}) = -b_1 (\overline{v}^{-2})_0$. On y remplace $\overline{v}^{-1}$ par $\tilde{w}$, on note $\overline{DH}$ la différentielle obtenue et $\overline{B} = I - A\, \overline{DH}$. La borne $Z_1$ s'obtient alors en deux étapes (détail en annexe B. 6) :
@@ -593,7 +596,7 @@ Z_2 = \|A\|_{op}\, L
 r_{min} = \frac{1 - Z_1 - \sqrt{(1 - Z_1)^2 - 2 Y Z_2}}{Z_2}
 \]
 
-et il vérifie automatiquement $Z_1 + Z_2 r_{min} = 1 - \sqrt{(1 - Z_1)^2 - 2 Y Z_2} < 1$. Si de plus $r_{min} \leq r^*$, le théorème de Newton-Kantorovitch donne une unique solution exacte $X^\star$ de $H(X) = 0$ dans $B_{r_{min}}(\overline{X})$. Comme $\|u\|_\infty \leq \|u\|_{\ell^1_\nu}$, on a $|v^\star(x) - \overline{v}(x)| \leq r_{min}$ pour tout $x$. Donc si $r_{min} < \min_{[0,1]} \overline{v}$, on a $v^\star > 0$, et $X^\star$ est bien une solution positive de $(1.5)$.
+et il vérifie automatiquement $Z_1 + Z_2 r_{min} = 1 - \sqrt{(1 - Z_1)^2 - 2 Y Z_2} < 1$. Si de plus $r_{min} \leq r^*$, le théorème de Newton-Kantorovitch donne une unique solution exacte $X^\star$ de $H(X) = 0$ dans $B_{r_{min}}(\overline{X})$. Comme $\|u\|_\infty \leq \|u\|_{\ell^1_\nu}$, on a $|v^\star(x) - \overline{v}(x)| \leq r_{min}$ pour tout $x$. Donc si $r_{min} < \min_{[0,1]} \overline{v}$, on a $v^\star > 0$, et $X^\star$ est bien une solution positive de $(2.1)$.
 
 \emph{Remarque.} Les bornes $Y$, $Z_1$ et $Z_2$ sont calculées en arithmétique flottante. Pour une preuve entièrement rigoureuse, il faudrait contrôler les erreurs d'arrondi, par exemple en utilisant l'arithmétique d'intervalles.
 
@@ -624,11 +627,11 @@ Sol. & Mode & $\overline{\tau}$ & $\min \overline{v}$ & $\varepsilon$ ($M=N$) & 
 \end{tabular}
 \end{table}
 
-Les $6$ solutions sont validées : pour chacune, $r_{min}$ est de l'ordre de $10^{-10}$ à $10^{-9}$, donc bien plus petit que $r^* = 10^{-4}$ et que $\min \overline{v}$. On a donc prouvé l'existence d'une solution exacte de $(1.5)$ pour chacun des modes $1$ à $4$, à une distance d'au plus $1{,}3 \cdot 10^{-9}$ de la solution numérique.
+Les $6$ solutions sont validées : pour chacune, $r_{min}$ est de l'ordre de $10^{-10}$ à $10^{-9}$, donc bien plus petit que $r^* = 10^{-4}$ et que $\min \overline{v}$. On a donc prouvé, pour chacune des $6$ solutions, l'existence d'une solution exacte positive de $(2.1)$ à une distance d'au plus $1{,}3 \cdot 10^{-9}$, et ce pour chacun des modes $1$ à $4$.
 
-On voit d'abord l'effet du choix de $M$ : avec $M = N$, on a $\varepsilon$ de l'ordre de $10^{-5}$, ce qui donnait $Y$ de l'ordre de $10^{-4}$ et le théorème ne s'appliquait pas. Avec $M = 4N$, $\varepsilon$ descend à $10^{-15}$ et l'erreur due à l'inverse devient négligeable. Le $Y$ restant, de l'ordre de $10^{-10}$, vient du résidu de la solution approchée : $\overline{X}$ a été calculé par Newton avec l'inverse tronqué à $N$ modes dans $G$, donc ce n'est pas exactement un zéro de $G$ calculé avec un inverse plus précis.
+On voit d'abord l'effet du choix de $M$ : avec $M = N$, on a $\varepsilon$ de l'ordre de $10^{-5}$, ce qui donnait $Y$ entre $10^{-5}$ et $10^{-4}$, et le théorème ne s'appliquait pas. Avec $M = 4N$, $\varepsilon$ descend à $10^{-15}$ et l'erreur due à l'inverse devient négligeable. Le $Y$ restant, de l'ordre de $10^{-10}$, vient du résidu de la solution approchée : $\overline{X}$ a été calculé par Newton avec l'inverse tronqué à $N$ modes dans $G$, donc ce n'est pas exactement un zéro de $G$ calculé avec un inverse plus précis.
 
-$Z_1$ est petit (inférieur à $10^{-2}$), ce qui montre que $A$ est une bonne approximation de l'inverse de $DH(\overline{X})$. En revanche $Z_2$ est très grand, entre $10^6$ et $4 \cdot 10^8$. Cela vient des termes en $W^3$ et $W^4$ dans $L$ : $W$ majore $\|\overline{v}^{-1}\|$, qui est grand quand $\overline{v}$ s'approche de $0$. C'est pour la solution de mode $4$ (solution $3$), qui a le plus petit minimum ($\min \overline{v} = 0{,}013$), que $Z_2$ est le plus grand, et on a alors $2 Y Z_2 \approx 0{,}68$, assez proche de la limite $(1 - Z_1)^2 \approx 1$. C'est donc $Z_2$ qui limite la méthode : pour des solutions qui s'approchent encore plus de $0$, par exemple quand $d_2 \to 0$ ou près des seuils $(3.4)$, la preuve deviendrait plus difficile.
+$Z_1$ est petit (inférieur à $10^{-2}$), ce qui montre que $A$ est une bonne approximation de l'inverse de $DH(\overline{X})$. En revanche $Z_2$ est très grand, entre $10^6$ et $4 \cdot 10^8$. Cela vient des termes en $W^3$ et $W^4$ dans $L$ : $W$ majore $\|\overline{v}^{-1}\|$, qui est grand quand $\overline{v}$ s'approche de $0$. C'est pour la solution de mode $4$ (solution $3$), qui a le plus petit minimum ($\min \overline{v} = 0{,}013$), que $Z_2$ est le plus grand, et on a alors $2 Y Z_2 \approx 0{,}7$, assez proche de la limite $(1 - Z_1)^2 \approx 1$. C'est donc $Z_2$ qui limite la méthode : pour des solutions qui s'approchent encore plus de $0$, par exemple près des seuils $(3.4)$, la preuve deviendrait plus difficile.
 
 Les solutions $2$ et $4$ (mode $1$) se déduisent l'une de l'autre par la symétrie $x \mapsto 1 - x$, et on retrouve bien exactement les mêmes bornes, ce qui est rassurant.
 
@@ -651,18 +654,18 @@ On s'attend à ce que ce phénomène ne soit pas propre au mode $2$ : il devrait
 
 \section*{V. Conclusion et suite du projet}
 
-Dans cette première partie du projet, on a mis en place une méthode spectrale et un algorithme de Newton pour calculer des solutions approchées du système (1.5), puis une méthode de continuation par pseudo-longueur d'arc pour suivre les branches de solutions quand $d_2$ varie. On a retrouvé numériquement les résultats de Lou, Ni et Yotsutani \cite{ref-lou} : existence d'une branche monotone pour $d_2 \in (0, a_2/\pi^2)$, comportements limites quand $d_2 \to 0$ et $d_2 \to a_2/\pi^2$, et existence de solutions de mode $k$ pour $d_2 \in (0, a_2/(k\pi)^2)$. On a aussi étudié la solution constante $(c^*, \tau^*)$, et montré qu'aucune branche de solutions non constantes n'en part pour nos paramètres. Enfin, on a utilisé une preuve assistée par ordinateur basée sur le théorème de Newton-Kantorovitch pour montrer l'existence de solutions exactes près de nos solutions numériques : les $6$ solutions testées pour $d_2 = 0{,}005$ (modes $1$ à $4$) sont validées, avec un rayon de l'ordre de $10^{-9}$.
+Dans cette première partie du projet, on a mis en place une méthode spectrale et un algorithme de Newton pour calculer des solutions approchées du système (2.1), puis une méthode de continuation par pseudo-longueur d'arc pour suivre les branches de solutions quand $d_2$ varie. On a retrouvé numériquement les résultats de Lou, Ni et Yotsutani \cite{ref-lou} : existence d'une branche monotone pour $d_2 \in (0, a_2/\pi^2)$, comportements limites quand $d_2 \to 0$ et $d_2 \to a_2/\pi^2$, et existence de solutions de mode $k$ pour $d_2 \in (0, a_2/(k\pi)^2)$, qui se déduisent de la branche monotone par la loi d'échelle $(3.3)$. En cherchant des bifurcations par le signe du déterminant de la jacobienne étendue, on n'en a trouvé aucune entre les branches qui persiste quand $N$ augmente. On a aussi étudié la solution constante $(c^*, \tau^*)$, et montré qu'aucune branche de solutions non constantes n'en part pour nos paramètres. Enfin, on a utilisé une preuve assistée par ordinateur basée sur le théorème de Newton-Kantorovitch pour montrer l'existence de solutions exactes près de nos solutions numériques : les $6$ solutions testées pour $d_2 = 0{,}005$ (modes $1$ à $4$) sont validées, avec un rayon de l'ordre de $10^{-9}$.
 
 Les prochains points qu'on souhaite traiter sont les suivants :
 
 \begin{itemize}
 \item \textbf{Retour au système $(1.1)$.} Le résultat de Lou, Ni et Yotsutani montre que les solutions stationnaires de $(1.1)$ convergent vers des solutions de $(1.3)$ ou $(1.4)$ quand $\rho_{12} \to +\infty$. On aimerait voir si l'on peut faire le chemin inverse : à partir d'une solution de $(1.4)$, trouver une solution stationnaire de $(1.1)$ pour $\rho_{12}$ grand. Si c'est possible, on voudrait aussi estimer à quel point ces deux solutions sont proches, éventuellement avec une preuve assistée par ordinateur comme en partie IV.
-\item \textbf{Petites valeurs de $d_2$.} Quand $d_2 \to 0$, la diffusion devient faible : la solution est presque partout sur un plateau, avec des zones de transition de plus en plus étroites. Cela pose deux problèmes. D'une part, il faut plus de modes pour représenter ces zones (voir II. 3). En augmentant $N$, on a vu que le changement de signe du déterminant observé pour $d_2 \approx 2 \cdot 10^{-4}$ sur les branches de mode $3$ vient a priori de la troncature (voir III. 2. 3), mais on ne peut pas conclure pour des valeurs de $d_2$ encore plus petites, même avec $N = 300$. D'autre part, les bornes de la preuve se dégradent : dans $Z_1$, la borne sur les colonnes $j \geq 2N-1$ est en $1/d_2$, ce qui demande d'augmenter $N$, et $W$, donc $Z_2$, augmente quand $\min \overline{v}$ s'approche de $0$. On aimerait relier quantitativement $d_2$ aux bornes $Y$, $Z_1$ et $Z_2$, pour savoir jusqu'à quelle valeur de $d_2$ la preuve s'applique.
+\item \textbf{Petites valeurs de $d_2$.} Quand $d_2 \to 0$, la diffusion devient faible : la solution est presque partout sur un plateau, avec des zones de transition de plus en plus étroites. Cela pose deux problèmes. D'une part, il faut plus de modes pour représenter ces zones (voir II. 3). En augmentant $N$, on a vu que le changement de signe du déterminant observé pour $d_2 \approx 2 \cdot 10^{-4}$ sur les branches de mode $3$ vient a priori de la troncature (voir III. 2. 3), mais on ne peut pas conclure pour des valeurs de $d_2$ encore plus petites, même avec $N = 300$. D'autre part, les bornes de la preuve se dégradent : dans $Z_1$, la borne sur les colonnes $j \geq 2N-1$ est en $1/d_2$, ce qui demande d'augmenter $N$, et pour certaines solutions $\|A\|$, donc $Z_2$, augmente très vite (point suivant). On aimerait relier quantitativement $d_2$ aux bornes $Y$, $Z_1$ et $Z_2$, pour savoir jusqu'à quelle valeur de $d_2$ la preuve s'applique.
 \item \textbf{Solutions avec un creux intérieur.} Quand $d_2$ est petit, une solution qui a un creux à l'intérieur de $[0, 1]$ est presque constante de part et d'autre de ce creux. En translatant un peu le creux, on obtient donc presque encore une solution, et $DH$ a une direction presque dans son noyau. C'est ce qu'on a observé en IV. 4 pour la solution de mode $2$ qui a son maximum aux bords. Cela devrait se retrouver pour toutes les solutions de ce type, donc pour toutes celles de mode $k \geq 3$, à des valeurs de $d_2$ d'autant plus petites que $k$ est grand. On voudrait le vérifier, puis estimer comment la plus petite valeur singulière de $DH$, et donc $\|A\|$ et $Z_2$, dépendent de $d_2$. Il faudra ensuite adapter la preuve pour que $\|A\|$ n'explose pas quand $d_2 \to 0$ : pour les solutions symétriques par rapport à $x = 1/2$, en la faisant dans le sous-espace des fonctions symétriques. Pour les autres, en particulier celles de mode impair, on n'a pas encore de méthode, et c'est un point qui reste à réfléchir.
 \item \textbf{Validation le long des branches.} Appliquer la preuve à des solutions prises à différentes valeurs de $d_2$ le long des branches. Quand elle ne s'applique plus, il faudra améliorer la borne $Z_2$, ou réduire $Y$ en recalculant les solutions avec un inverse plus précis.
 \item \textbf{Rigueur de la preuve.} Contrôler les erreurs d'arrondi dans le calcul des bornes $Y$, $Z_1$ et $Z_2$, par exemple en utilisant l'arithmétique d'intervalles.
 \item \textbf{Autres régimes.} Étudier d'autres valeurs des paramètres, par exemple le cas $B < A < (B+C)/2$ ou le cas de faible compétition $B > C$, en faisant varier plusieurs paramètres à la fois. Le cas $B < A < (B+C)/2$ nous semble particulièrement intéressant : d'après le calcul de l'annexe A. 3, on a alors $a_2 - 2c_2 c^* > 0$, et $\mu_k$ s'annule pour $d_2 = \frac{B+C-2A}{C-B}\frac{a_2}{(k\pi)^2}$. Pour $k = 1$, c'est exactement le seuil du Théorème 3.3. Des branches de solutions non constantes pourraient donc partir de la solution constante dans ce régime. On n'a pas encore eu le temps d'étudier ce cas, mais c'est un point qu'on aimerait traiter lors de la prochaine période.
-\item \textbf{Augmenter la dimension.} Traiter le problème en dimension $n \geq 2$, ce qui pourrait faire apparaître d'éventuels nouveaux résultats concernant les bifurcations par exemple.
+\item \textbf{Augmenter la dimension.} Traiter le problème en dimension $n \geq 2$, ce qui pourrait faire apparaître de nouveaux phénomènes, par exemple des bifurcations.
 \item \textbf{Autre méthode de preuve.} Étudier une preuve assistée par ordinateur basée sur le spectre de la différentielle plutôt que sur l'inverse approché.
 \end{itemize}
 
@@ -709,11 +712,11 @@ La méthode doit alors être un peu adaptée.
 
 \subsubsection*{A. 4. 1. Éléments théoriques pour l'étude de bifurcations multi-paramètres}
 
-On cherche maintenant à suivre des branches de solutions non constantes de $(1.5)$ lorsque plusieurs paramètres varient. On considère donc $ \Lambda = (\lambda_1, \dots, \lambda_p) \in \mathbb{R} ^p$ le vecteur des paramètres.
+On cherche maintenant à suivre des branches de solutions non constantes de $(2.1)$ lorsque plusieurs paramètres varient. On considère donc $ \Lambda = (\lambda_1, \dots, \lambda_p) \in \mathbb{R} ^p$ le vecteur des paramètres.
 On redéfinit alors la continuation par pseudo-longueur d'arc dans ce cas ainsi que la différentielle étendue :
 
 On travaille avec $N$ modes. On note $X = (\mathbf{v}, \tau) \in \mathbb{R}^{N+1}$ le vecteur d'état et $W = (X, \Lambda) \in \mathbb{R}^{N+1+p}$ la variable augmentée.
-Le système $(1.5)$ s'écrit alors maintenant $H(W) = H(X, \Lambda) = 0$, avec $H : \mathbb{R}^{N+1+p} \to \mathbb{R}^{N+1}$ de matrice jacobienne :
+Le système $(2.1)$ s'écrit alors maintenant $H(W) = H(X, \Lambda) = 0$, avec $H : \mathbb{R}^{N+1+p} \to \mathbb{R}^{N+1}$ de matrice jacobienne :
 \[
 DH(W) = \Big[ D_X H(X, \Lambda) \;\Big|\; D_\Lambda H(X, \Lambda) \Big] \in \mathbb{R}^{(N+1) \times (N+1+p)}.
 \]
@@ -772,10 +775,10 @@ On range les paramètres dans l'ordre $\Lambda = (a_1, b_1, c_1, a_2, b_2, c_2, 
 
 \textbf{Évolution des paramètres}\par\nobreak
 On observe des comportements très différents selon la direction choisie : dans les directions $i = 0$ à $i = 5$, la continuation se fait presque uniquement dans la direction du $i$-ème paramètre.
-Pour $i \in \{3, 4, 5\}$ (soit $a_2$, $b_2$ et $c_2$) il y a également une petite variation qui n'est pas négligeable pour $d_2$.
+Pour $i \in \{3, 4, 5\}$ (soit $a_2$, $b_2$ et $c_2$), les autres paramètres varient aussi un peu, par exemple $a_2$ pour $i = 4$ et $i = 5$, et $d_2$ pour $i = 3$.
 
 \textbf{Direction $i = 6$}\par\nobreak
-La continuation n'est plus portée par un seul paramètre, et on observe une exploration de l'ensemble des paramètres. L'ampleur de cette exploration dépend de la solution de départ et du sens de parcours.
+La continuation n'est plus portée par un seul paramètre : plusieurs paramètres varient en même temps, surtout $a_2$, $b_2$, $c_2$ et $d_2$. L'ampleur de cette exploration dépend de la solution de départ et du sens de parcours.
 
 \begin{figure}[H]
 \centering
