@@ -224,8 +224,7 @@ La forme de la jacobienne étendue $(3.2)$ permet de distinguer les points de re
 \item \emph{Si $W^*$ est un point de bifurcation avec $\dim \ker DH(W^*) = 2$ (soit $\operatorname{rg} DH(W^*) = N$), alors $J_{\text{ext}}(W^*, \dot{W}^*)$ est singulière. De manière générique, le déterminant a un zéro simple en ce point le long de la branche, donc son signe change quand on le traverse.}
 \end{enumerate}
 
-\emph{Justification}
-
+\emph{Justification.}
 \begin{enumerate}
 \item Si $W^*$ est régulier, les $N+1$ lignes de $DH(W^*)$ sont libres. De plus, $\dot{W}^* \in \ker DH(W^*)$ est orthogonal à toutes ces lignes. Comme $\dot{W}^* \neq 0$, la ligne $(\dot{W}^*)^T$ n'est donc pas une combinaison des lignes de $DH(W^*)$, et $J_{\text{ext}}(W^*, \dot{W}^*)$ est inversible. Cela reste vrai en un point de retournement : $D_X H(W^*)$ y est singulière, mais $DH(W^*)$ reste de rang $N+1$.
 \item Si $W^*$ est un point de bifurcation, $\operatorname{rg} DH(W^*) = N$, donc les $N+1$ lignes de $DH(W^*)$ sont liées. Ce sont aussi des lignes de $J_{\text{ext}}(W^*, \dot{W}^*)$, qui n'est donc pas inversible.
@@ -291,14 +290,12 @@ ce qui donne $A = 4$, $B = 1$ et $C = 6$, et en particulier $\frac{B+C}{2} \le A
 \end{minipage}
 \end{figure}
 
-\textbf{Validation numérique}
-
+\textbf{Validation numérique}\par\nobreak
 Les diagrammes de continuation obtenus avec $N = 80$ modes sont en accord avec tous les résultats du Théorème 3.3. Sur la Figure 3.3, on trouve une branche de solutions strictement croissantes sur $(0, 1)$ pour tout $d_2 \in (0, 1/\pi^2)$. Les profils $v(x)$ (Figure 3.4) et la courbe $\tau(d_2)$ (Figure 3.2) montrent les deux comportements limites attendus. Quand $d_2 \to 1/\pi^2 \approx 0{,}1013$, la branche tend vers la solution triviale $(0, 0)$. Quand $d_2 \to 0^+$, la solution tend vers la constante $0{,}6$ sur $(0, 1]$, avec une couche limite en $x = 0$ où $v(0, d_2) \to 0{,}3$, et $\tau(d_2) \to 0{,}24$.
 
 Enfin, la Figure 3.1 trace $v(0)$ et $v(1)$ en fonction de $d_2$. Comme la solution est croissante, $v(0)$ est son minimum et $v(1)$ son maximum : on voit que $v(0) < v(1)$ sur toute la branche, et que les deux valeurs tendent vers $0$ quand $d_2 \to 1/\pi^2$. Par la symétrie $x \mapsto 1 - x$, présentée dans la sous-partie suivante, la solution décroissante a les mêmes courbes, avec $v(0)$ et $v(1)$ échangés.
 
-\textbf{Solution constante}
-
+\textbf{Solution constante}\par\nobreak
 Le système (1.5) admet aussi des solutions constantes. En cherchant $v \equiv c$, la première équation donne $b_2 \tau = c(a_2 - c_2 c)$, et la contrainte intégrale donne $a_1 c - b_1 \tau - c_1 c^2 = 0$. Pour $c \neq 0$, on obtient
 \[
 c^* = \frac{a_2}{c_2}\,\frac{A-B}{C-B}, \qquad \tau^* = \frac{a_2^2}{b_2 c_2}\,\frac{(A-B)(C-A)}{(C-B)^2},
@@ -306,8 +303,7 @@ c^* = \frac{a_2}{c_2}\,\frac{A-B}{C-B}, \qquad \tau^* = \frac{a_2^2}{b_2 c_2}\,\
 
 qui est une solution positive lorsque $B < A < C$, pour tout $d_2 > 0$. Avec nos paramètres, $c^* = 0{,}6$ et $\tau^* = 0{,}24$ : ce sont exactement les valeurs limites du Théorème 3.3 quand $d_2 \to 0^+$. La branche monotone tend donc vers la solution constante sur $(0, 1]$, avec une couche limite en $x = 0$.
 
-\textbf{Remarque}
-
+\textbf{Remarque}\par\nobreak
 On peut vérifier qu'aucune branche ne part de la solution constante. En $(c^*, \tau^*)$, la différentielle $D_X H$ se calcule explicitement. Pour $h(x) = \cos(k\pi x)$ avec $k \geq 1$, on a
 \[
 D_X F(c^*, \tau^*)(h, 0) = d_2 h'' + (a_2 - 2c_2 c^*)\, h = \mu_k h, \qquad \mu_k = a_2 - 2c_2 c^* - d_2 (k\pi)^2,
@@ -355,9 +351,7 @@ d_2 \in \left(0, \frac{a_2}{(k\pi)^2}\right).
 
 \end{enumerate}
 
-\emph{Justification}
-
-Le recollement par réflexions donne une fonction $v_k$ de classe $C^2([0, 1])$ dont la dérivée s'annule aux points $x_j = j/k$, donc $v_k'(0) = v_k'(1) = 0$. Sur chaque $I_j$, le facteur $k$ multiplie la dérivée seconde par $k^2$ : $v_k''(x) = k^2 v_1''(\xi_j(x))$, où $\xi_j(x) \in [0, 1]$ est la variable locale. Avec $(3.3)$, on a donc $d_2(k)v_k''(x) = d_2(1)v_1''(\xi_j(x))$, et l'équation $F(v_k, \tau) = 0$ est la même que celle vérifiée par $v_1$. De plus, l'intégrale est invariante par translation et réflexion sur chacun des $k$ sous-intervalles de longueur $1/k$, donc la contrainte intégrale est conservée :
+\emph{Justification.} Le recollement par réflexions donne une fonction $v_k$ de classe $C^2([0, 1])$ dont la dérivée s'annule aux points $x_j = j/k$, donc $v_k'(0) = v_k'(1) = 0$. Sur chaque $I_j$, le facteur $k$ multiplie la dérivée seconde par $k^2$ : $v_k''(x) = k^2 v_1''(\xi_j(x))$, où $\xi_j(x) \in [0, 1]$ est la variable locale. Avec $(3.3)$, on a donc $d_2(k)v_k''(x) = d_2(1)v_1''(\xi_j(x))$, et l'équation $F(v_k, \tau) = 0$ est la même que celle vérifiée par $v_1$. De plus, l'intégrale est invariante par translation et réflexion sur chacun des $k$ sous-intervalles de longueur $1/k$, donc la contrainte intégrale est conservée :
 \[
 G(v_k, \tau) = \sum_{j=0}^{k-1} \int_{j/k}^{(j+1)/k} \frac{1}{v_k(x)}\left(a_1 - b_1 \frac{\tau}{v_k(x)} - c_1 v_k(x)\right)\mathrm{d}x = G(v_1, \tau) = 0.
 \]
@@ -390,8 +384,7 @@ Réciproquement, soit $(v,\tau)$ une solution positive de mode $k$ et $0 = x_0 <
 \end{minipage}
 \end{figure}
 
-\textbf{Validation numérique}
-
+\textbf{Validation numérique}\par\nobreak
 Les branches des figures 3.5 à 3.7 sont obtenues à partir de $9$ solutions approchées calculées pour $d_2 = 0{,}005$ : pour chaque mode $k \in \{1, 2, 3, 4\}$, les deux solutions données par la Proposition 3.5, et la solution constante. Les points noirs sont les solutions dont les profils sont tracés sur la figure 3.8.
 
 Avec $N=80$ harmoniques, on retrouve là encore les résultats attendus. Sur la figure 3.5, les deux branches d'un même mode sont distinctes, mais en traçant $\tau$ en fonction de $d_2$ (figure 3.6), elles se superposent : on n'obtient plus que $4$ courbes, une par mode, et la droite $\tau = 0{,}24$ de la solution constante. Cela vient de la construction de la Proposition 3.5 : à partir d'une solution croissante $v_1$, on obtient deux solutions de mode $k$, en recollant soit $v_1$, soit la solution retournée $\tilde{v}_1(x) = v_1(1 - x)$, et ces deux solutions ont le même $\tau$. Pour $k$ impair, elles se déduisent l'une de l'autre par $x \mapsto 1 - x$. Pour $k$ pair, chacune est symétrique par rapport à $x = 1/2$, et les deux solutions sont différentes : l'une a son minimum aux bords, l'autre son maximum. La solution constante existe pour tout $d_2$, et comme prévu par la remarque de la partie III. 2. 1, on n'observe aucune branche qui s'en détache.
@@ -414,8 +407,7 @@ Pour tenir compte à la fois de $v$ et de $\tau$, on trace $v(0) + \tau$ en fonc
 \includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{plot/plot_III_2/plot_5.png}
 \end{figure}
 
-\textbf{Observations}
-
+\textbf{Observations}\par\nobreak
 Avant les seuils $d_2 = a_2/(k\pi)^2$ (voir III. 2. 2), on ne détecte des bifurcations que pour des valeurs de $d_2$ très petites, et elles dépendent du nombre de modes :
 
 \begin{itemize}
@@ -501,11 +493,11 @@ Toujours avec les mêmes solutions de départ pour les paramètres $a_1 = 4$, $b
 
 On range les paramètres dans l'ordre $\Lambda = (a_1, b_1, c_1, a_2, b_2, c_2, d_2)$ et on numérote de $0$ à $6$, à la fois les paramètres et les $p = 7$ vecteurs du noyau donnés par la SVD (le vecteur numéro $i$ est donc $\dot{W^{i+1}}$).
 
-\textbf{Évolution des paramètres.}
+\textbf{Évolution des paramètres}\par\nobreak
 On observe des comportements très différents selon la direction choisie : dans les directions $i = 0$ à $i = 5$, la continuation se fait presque uniquement dans la direction du $i$-ème paramètre.
 Pour $i \in \{3, 4, 5\}$ (soit $a_2$, $b_2$ et $c_2$) il y a également une petite variation qui n'est pas négligeable pour $d_2$.
 
-\textbf{Direction $i = 6$ :}
+\textbf{Direction $i = 6$}\par\nobreak
 La continuation n'est plus portée par un seul paramètre, et on observe une exploration de l'ensemble des paramètres. L'ampleur de cette exploration dépend de la solution de départ et du sens de parcours.
 
 \begin{figure}[H]
@@ -526,8 +518,7 @@ La Figure 3.11 est obtenue comme la Figure 3.10, à partir de la même solution,
 \includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{plot/plot_III_3/plot_2.png}
 \end{figure}
 
-\textbf{Conclusion de ce développement}
-
+\textbf{Conclusion de ce développement}\par\nobreak
 Toute cette analyse multi-paramètres illustre au final la pertinence de considérer d'abord une méthode de continuation uniquement selon $d_2$ : le choix d'une direction dans un noyau de dimension $7$ reste arbitraire, alors que les résultats de la partie III. 2 (Théorème 3.3 et Proposition 3.5) décrivent directement les solutions en fonction de $d_2$.
 La motivation derrière une analyse multi-paramètres était initialement d'éventuellement trouver des bifurcations entre les différentes branches de solutions lorsque l'espace de continuation était plus grand.
 Cependant on a depuis mieux compris les solutions (voir III. 2. 2) : en dehors de la solution constante, ce sont des modes d'une solution de base, strictement croissante (ou décroissante en prenant la solution miroir), dont l'existence est garantie selon les critères décrits par Lou, Ni et Yotsutani \cite{ref-lou} (Théorème 3.3). En faisant varier uniquement $d_2$, on n'a trouvé aucune bifurcation entre ces branches qui persiste quand $N$ augmente (voir III. 2. 3), et la continuation multi-paramètres n'en a pas détecté non plus à partir des $6$ solutions testées avec $N = 80$.
@@ -629,7 +620,7 @@ Ici, $\mathcal{M}(\overline{v}) : h \mapsto \overline{v} * h$ désigne la multip
 
 On suppose que l'on dispose d'un inverse approché $A$ de $DH(\overline{X})$. On va appliquer à $\Phi = H$ la version suivante du théorème de Newton-Kantorovitch (voir \cite{ref-bred}). Les hypothèses assurent que $x \mapsto x - A\Phi(x)$ est une contraction de $B_r(\bar{x})$ dans elle-même, et l'injectivité de $A$ que ses points fixes sont les zéros de $\Phi$.
 
-\textbf{Théorème. (Newton-Kantorovitch)} Soient $E$ et $E'$ des espaces de Banach, $\bar{x} \in E$, $\Phi : E \to E'$ une application $C^1$ et $A : E' \to E$ une application linéaire injective. On suppose qu'il existe $r^* \in (0, \infty]$ et des constantes $Y, Z_1, Z_2 \geq 0$ telles que
+\textbf{Théorème (Newton-Kantorovitch).} Soient $E$ et $E'$ des espaces de Banach, $\bar{x} \in E$, $\Phi$ une application $C^1$ d'un ouvert $U \subset E$ dans $E'$ et $A : E' \to E$ une application linéaire continue injective. On suppose qu'il existe $r^* \in (0, \infty]$ tel que $B_{r^*}(\bar{x}) \subset U$, et des constantes $Y, Z_1, Z_2 \geq 0$ telles que
 \[
 \begin{aligned}
 \| A \Phi(\bar{x}) \|_E &\leq Y, \\
@@ -646,7 +637,31 @@ Z_1 + Z_2 r &< 1,
 \end{aligned}
 \]
 
-alors $\Phi$ admet un unique zéro $x^\star$ dans $B_r(\bar{x})$.
+alors $\Phi$ admet un unique zéro $x^\star$ dans la boule fermée $B_r(\bar{x})$.
+
+\emph{Preuve.} On note $T(x) = x - A\Phi(x)$, de sorte que $DT(x) = I - A\, D\Phi(x)$. Pour $x \in B_r(\bar{x})$, on écrit $DT(x) = \left(I - A\, D\Phi(\bar{x})\right) - A\left(D\Phi(x) - D\Phi(\bar{x})\right)$, donc
+\[
+\|DT(x)\|_{\mathcal{B}(E,E)} \leq Z_1 + Z_2 \|x - \bar{x}\|_E \leq Z_1 + Z_2 r.
+\]
+
+\emph{$T$ envoie $B_r(\bar{x})$ dans elle-même.} Soit $x \in B_r(\bar{x})$ et $\rho = \|x - \bar{x}\|_E \leq r$. Le segment $[\bar{x}, x]$ reste dans la boule, et le point $\bar{x} + t(x - \bar{x})$ est à distance $t\rho$ de $\bar{x}$, donc
+\[
+T(x) - \bar{x} = -A\Phi(\bar{x}) + \int_0^1 DT\left(\bar{x} + t(x - \bar{x})\right)(x - \bar{x})\, \mathrm{d}t
+\]
+
+et
+\[
+\|T(x) - \bar{x}\|_E \leq Y + \int_0^1 (Z_1 + Z_2 t \rho)\, \rho\, \mathrm{d}t = Y + Z_1 \rho + \tfrac{1}{2} Z_2 \rho^2 \leq Y + Z_1 r + \tfrac{1}{2} Z_2 r^2 \leq r.
+\]
+
+\emph{$T$ est une contraction sur $B_r(\bar{x})$.} Pour $x, y \in B_r(\bar{x})$, le segment $[x, y]$ reste dans la boule, donc
+\[
+\|T(x) - T(y)\|_E \leq \sup_{z \in B_r(\bar{x})} \|DT(z)\|_{\mathcal{B}(E,E)} \, \|x - y\|_E \leq (Z_1 + Z_2 r)\, \|x - y\|_E,
+\]
+
+avec $Z_1 + Z_2 r < 1$.
+
+\emph{Conclusion.} $B_r(\bar{x})$ est un fermé de l'espace de Banach $E$, donc il est complet, et le théorème du point fixe de Banach donne un unique point fixe $x^\star$ de $T$ dans $B_r(\bar{x})$. Comme $A$ est injective, $T(x) = x$ équivaut à $\Phi(x) = 0$ : les zéros de $\Phi$ dans $B_r(\bar{x})$ sont exactement les points fixes de $T$.
 
 On note $DH^{<N} = \Pi^{<N} DH(\overline{X})\, \Pi^{<N}$ la restriction de $DH(\overline{X})$ à $E_N$, qui est une matrice de $\mathcal{M}_{N+1}(\mathbb{R})$, et $A_N$ l'inverse de $DH^{<N}$ calculé numériquement. Sur les modes d'indice $\geq N$, on garde seulement le terme $d_2 \Delta$, qui est diagonal. On prend donc
 \[
@@ -675,9 +690,7 @@ et on en déduit
 \|\overline{v}^{-3} - \tilde{w}^3\| \leq \delta\, (W^2 + W \|\tilde{w}\| + \|\tilde{w}\|^2).
 \]
 
-\emph{Preuve}
-
-Comme $\|1 - \tilde{w}\, \overline{v}\| = \varepsilon < 1$, on peut écrire
+\emph{Preuve.} Comme $\|1 - \tilde{w}\, \overline{v}\| = \varepsilon < 1$, on peut écrire
 \[
 \overline{v}^{-1} = \tilde{w}\, (\tilde{w}\, \overline{v})^{-1} = \tilde{w} \sum_{k \geq 0} (1 - \tilde{w}\, \overline{v})^k,
 \qquad \text{donc} \qquad
@@ -690,7 +703,21 @@ En pratique, on prend pour $\tilde{w}$ la solution numérique de $\mathcal{M}(\o
 
 \subsection*{IV. 3. Application à notre problème}
 
-On applique le théorème avec $E = \ell^1_\nu \times \mathbb{R}$, $\Phi = H$ et $\bar{x} = \overline{X}$. Comme $H$ contient $v''$, $H(v, \tau)$ n'est pas forcément dans $E$ : on prend pour $E'$ l'espace des $(u, \tau)$ tels que $\sum_{k \geq 0} \frac{\xi_k}{1 + k^2} |u_k| + |\tau| < +\infty$. $H$ est alors $C^1$ sur l'ensemble des $(v, \tau)$ tels que $v$ est inversible dans $\ell^1_\nu$, qui est un ouvert de $E$ et qui contient la boule $B_{r^*}(\overline{X})$ dès que $r^* \|\overline{v}^{-1}\| < 1$ (c'est le choix $q < 1$ fait dans le calcul de $Z_2$). De plus $A$ envoie bien $E'$ dans $E$, car $(d_2 \Delta)^{-1}$ divise le mode $k$ par $d_2 (k\pi)^2$.
+On applique le théorème avec $E = \ell^1_\nu \times \mathbb{R}$, $\Phi = H$ et $\bar{x} = \overline{X}$. Comme $H$ contient $v''$, $H(v, \tau)$ n'est pas forcément dans $E$ : on prend pour $E'$ l'espace des $(u, \tau)$ tels que $\sum_{k \geq 0} \frac{\xi_k}{1 + k^2} |u_k| + |\tau| < +\infty$. $H$ est alors $C^1$ sur l'ensemble $U$ des $(v, \tau)$ tels que $v$ est inversible dans $\ell^1_\nu$.
+
+On montre que $U$ est un ouvert de $E$. Soit $(v_0, \tau_0) \in U$, et $v \in \ell^1_\nu$ tel que $\|v - v_0\| < 1/\|v_0^{-1}\|$. On factorise par $v_0$ :
+\[
+v = v_0 + (v - v_0) = v_0\, (1 + h), \qquad h = v_0^{-1} (v - v_0).
+\]
+
+Comme $\ell^1_\nu$ est une algèbre de Banach, $\|h\| \leq \|v_0^{-1}\|\, \|v - v_0\| < 1$. La série $\sum_{k \geq 0} (-h)^k$ converge donc normalement, et sa somme $S$ vérifie $(1 + h)\, S = 1$ (série de Neumann, comme dans la preuve du lemme 4.1). Donc $1 + h$ est inversible, et $v$ aussi, comme produit de deux éléments inversibles, d'inverse
+\[
+v^{-1} = (1 + h)^{-1}\, v_0^{-1} = \sum_{k \geq 0} (-h)^k\, v_0^{-1}.
+\]
+
+Comme $\|v - v_0\| \leq \|(v, \tau) - (v_0, \tau_0)\|$, la boule ouverte de centre $(v_0, \tau_0)$ et de rayon $1/\|v_0^{-1}\|$ est donc contenue dans $U$, et $U$ est ouvert.
+
+Avec $v_0 = \overline{v}$ : pour $X = (v, \tau) \in B_{r^*}(\overline{X})$, on a $\|v - \overline{v}\| \leq \|X - \overline{X}\| \leq r^*$, donc $U$ contient la boule $B_{r^*}(\overline{X})$ dès que $r^* \|\overline{v}^{-1}\| < 1$ (c'est le choix $q < 1$ fait dans le calcul de $Z_2$). De plus $A$ envoie bien $E'$ dans $E$, car $(d_2 \Delta)^{-1}$ divise le mode $k$ par $d_2 (k\pi)^2$.
 
 Enfin $A$ est injective. Le bloc infini est diagonal avec des coefficients $-\frac{1}{d_2 (k\pi)^2}$ non nuls. Pour le bloc fini, $A_N$ est calculée numériquement : ce n'est qu'un inverse approché de $DH^{<N}$, et cela ne suffit pas pour dire que $A_N$ est inversible. On utilise plutôt la borne $Z_1$ calculée plus bas. Comme $A$ est diagonale par blocs, on a $\Pi^{<N} A = A_N \Pi^{<N}$. Pour $x \in E_N$, on a $x = \Pi^{<N} x$ et $\Pi^{<N} DH(\overline{X})\, x = DH^{<N} x$, où $DH^{<N} = \Pi^{<N} DH(\overline{X})\,\Pi^{<N}$. Donc
 \[
@@ -713,13 +740,12 @@ En divisant par $\|x\|$ puis en prenant le sup sur $x \in E_N \setminus \{0\}$, 
 
 Par série de Neumann, $A_N DH^{<N}$ est donc inversible, et comme ce sont des matrices carrées, $A_N$ l'est aussi. La condition $Z_1 < 1$ fait déjà partie des hypothèses du théorème ($Z_1 + Z_2 r < 1$), il n'y a donc rien de plus à vérifier.
 
-\textbf{Calcul de $Y$} :
-
+\textbf{Calcul de $Y$}\par\nobreak
 On écrit $H(\overline{X}) = \big(F(\overline{X}), G(\overline{X})\big)$ et on traite les deux composantes séparément.
 
-\emph{Partie $F$:} Comme $\overline{v}$ n'a que $N$ modes, $F(\overline{X}) = d_2 \overline{v}'' + a_2 \overline{v} - c_2\, \overline{v} * \overline{v} - b_2 \overline{\tau} e_0$ n'a que des modes d'indice $\leq 2N-2$, et se calcule donc exactement. Les modes d'indice $\geq N$ ne viennent que du produit : $\Pi^{\geq N} F(\overline{X}) = -c_2\, \Pi^{\geq N}(\overline{v} * \overline{v})$, et la partie infinie de $A$ agit dessus de façon diagonale.
+\emph{Partie $F$.} Comme $\overline{v}$ n'a que $N$ modes, $F(\overline{X}) = d_2 \overline{v}'' + a_2 \overline{v} - c_2\, \overline{v} * \overline{v} - b_2 \overline{\tau} e_0$ n'a que des modes d'indice $\leq 2N-2$, et se calcule donc exactement. Les modes d'indice $\geq N$ ne viennent que du produit : $\Pi^{\geq N} F(\overline{X}) = -c_2\, \Pi^{\geq N}(\overline{v} * \overline{v})$, et la partie infinie de $A$ agit dessus de façon diagonale.
 
-\emph{Partie $G$:} Ici on ne peut pas calculer $G(\overline{X})$ exactement, car
+\emph{Partie $G$.} Ici on ne peut pas calculer $G(\overline{X})$ exactement, car
 \[
 G(\overline{X}) = a_1 (\overline{v}^{-1})_0 - b_1 \overline{\tau}\, (\overline{v}^{-2})_0 - c_1
 \]
@@ -746,7 +772,7 @@ On en déduit
 \|AH(\overline{X})\| \leq \|A \overline{H}\| + c_\tau\, |G(\overline{X}) - \overline{G}|, \qquad c_\tau = \|A^v_\tau\|_{\ell^1_\nu} + |A^\tau_\tau|.
 \]
 
-\emph{Erreur sur l'inverse.} Comme $|u_0| \leq \|u\|$ pour tout u et en utilisant le lemme 4.1, on a $|(\overline{v}^{-1})_0 - \tilde{w}_0| \leq \delta$ et $|(\overline{v}^{-2})_0 - (\tilde{w}^2)_0| \leq \delta\, (W + \|\tilde{w}\|)$, donc
+\emph{Erreur sur l'inverse.} Comme $|u_0| \leq \|u\|$ pour tout $u$ et en utilisant le lemme 4.1, on a $|(\overline{v}^{-1})_0 - \tilde{w}_0| \leq \delta$ et $|(\overline{v}^{-2})_0 - (\tilde{w}^2)_0| \leq \delta\, (W + \|\tilde{w}\|)$, donc
 \[
 |G(\overline{X}) - \overline{G}| \leq a_1 \delta + b_1 |\overline{\tau}|\, \delta\, (W + \|\tilde{w}\|) =: \eta_G.
 \]
@@ -758,10 +784,9 @@ Y = \|A \overline{H}\| + c_\tau\, \eta_G,
 
 où $\|A \overline{H}\| = \|A_N\, \Pi^{<N} \overline{H}\| + \|\Pi^{\geq N}(d_2 \Delta)^{-1}\, \Pi^{\geq N} F(\overline{X})\|_{\ell^1_\nu}$ se calcule exactement.
 
-\emph{Remarque.} C'est le terme $c_\tau\, \eta_G$ qui domine $Y$ : avec $M = N$, on a $\varepsilon \approx 10^{-5}$ et $c_\tau\, \eta_G$ est de l'ordre de $10^{-4}$, alors que $\|A \overline{H}\|$ est de l'ordre de $10^{-10}$. Avec cette valeur, la condition $2 Y Z_2 < (1 - Z_1)^2$ n'est pas vérifiée. C'est pour cela qu'on calcule $\tilde{w}$ sur $M = 4N$ modes : $\varepsilon$ diminue fortement, et donc $Y$ aussi, sans modifier $A$ ni la taille du système résolu par Newton.
+\emph{Remarque.} C'est le terme $c_\tau\, \eta_G$ qui domine $Y$. Il est proportionnel à $\delta = \frac{\|\tilde{w}\|\, \varepsilon}{1 - \varepsilon}$, où $\varepsilon = \|\tilde{w}\, \overline{v} - 1\|$ mesure l'erreur de l'inverse approché $\tilde{w}$ (lemme 4.1). Avec $M = N$, on a $\varepsilon \approx 10^{-5}$ et $c_\tau\, \eta_G$ est de l'ordre de $10^{-4}$, alors que $\|A \overline{H}\|$ est de l'ordre de $10^{-10}$. Avec cette valeur, la condition $2 Y Z_2 < (1 - Z_1)^2$ n'est pas vérifiée. C'est pour cela qu'on calcule $\tilde{w}$ sur $M = 4N$ modes : $\varepsilon$ diminue fortement, et donc $Y$ aussi, sans modifier $A$ ni la taille du système résolu par Newton.
 
-\textbf{Calcul de $Z_1$} :
-
+\textbf{Calcul de $Z_1$}\par\nobreak
 On a maintenant besoin de majorer la norme d'opérateur de $B = I - A\, DH(\overline{X})$. Comme pour $Y$, on ne peut pas calculer $DH(\overline{X})$ exactement : la ligne $DG(\overline{X})$ fait intervenir
 \[
 \psi(\overline{X}) = -a_1 \overline{v}^{-2} + 2 b_1 \overline{\tau}\, \overline{v}^{-3}
@@ -778,7 +803,14 @@ qui dépendent de l'inverse exact. On remplace $\overline{v}^{-1}$ par $\tilde{w
 \overline{DG}_\tau = -b_1 (\tilde{w} * \tilde{w})_0.
 \]
 
-Les produits $\tilde{\psi}$ sont calculés sans troncature (ils ont un nombre fini de modes), puis on ne garde que les modes d'indice $\leq 2N-2$, qui sont ceux dont on aura besoin plus bas. On note $\overline{DH}$ la différentielle $DH(\overline{X})$ dans laquelle la ligne $DG$ est remplacée par $\big(\langle \overline{\psi}, \cdot \rangle,\; \overline{DG}_\tau\big)$, et $\overline{B} = I - A\, \overline{DH}$.
+Les produits $\tilde{\psi}$ sont calculés sans troncature (ils ont un nombre fini de modes), puis on ne garde que les modes d'indice $\leq 2N-2$. Ce choix vient du calcul de la norme colonne par colonne fait plus bas. D'après l'expression de $DH(\overline{X})$ obtenue en IV. 2, la colonne associée au mode $j$ est
+\[
+DH(\overline{X})(e_j, 0) = \big(d_2 \Delta e_j + a_2 e_j - 2 c_2\, \overline{v} * e_j,\; \langle \psi(\overline{X}), e_j \rangle\big).
+\]
+
+Comme $\overline{v}$ n'a que $N$ modes, $\overline{v} * e_j$ n'a que des modes d'indice compris entre $j-N+1$ et $j+N-1$, qui sont tous $\geq N$ dès que $j \geq 2N-1$ : pour ces colonnes, seule la partie infinie (diagonale) de $A$ intervient. Si de plus $\overline{\psi}$ n'a pas de mode d'indice $\geq 2N-1$, la ligne $DG$ ne contribue pas à ces colonnes, et on peut toutes les majorer d'un coup par une formule explicite. Les colonnes $j \leq 2N-2$ sont de toute façon calculées numériquement, donc garder les modes de $\tilde{\psi}$ jusqu'à $2N-2$ ne coûte rien. On aurait pu ne pas tronquer $\tilde{\psi}$, mais comme il a environ $3M$ modes, il aurait fallu calculer numériquement environ $3M$ colonnes au lieu de $2N-1$. Le prix de cette troncature est l'erreur $\|\Pi^{\geq 2N-1} \tilde{\psi}\|$, qu'on ajoute plus bas dans $\eta_\psi$, et qui est petite car les coefficients de $\tilde{\psi}$ décroissent rapidement.
+
+On note $\overline{DH}$ la différentielle $DH(\overline{X})$ dans laquelle la ligne $DG$ est remplacée par $\big(\langle \overline{\psi}, \cdot \rangle,\; \overline{DG}_\tau\big)$, et $\overline{B} = I - A\, \overline{DH}$.
 
 \emph{Erreur due à l'inverse.} Comme pour $Y$, seule la dernière ligne de $DH$ change, donc
 \[
@@ -808,21 +840,28 @@ b_1 \big|(\overline{v}^{-2})_0 - (\tilde{w}^2)_0\big| \leq b_1\, \delta\, (W + \
 \overline{B}(e_j, 0) = \frac{a_2}{d_2 (j\pi)^2}\, e_j - 2 c_2 \sum_{k \geq N} \frac{(\overline{v} * e_j)_k}{d_2 (k\pi)^2}\, e_k,
 \]
 
-d'où, avec $\|\overline{v} * e_j\| \leq \|\overline{v}\|\, \xi_j$ :
+d'où, avec l'inégalité triangulaire, $\|e_j\| = \xi_j$ et $j \geq 2N-1$ pour le premier terme, puis $\frac{1}{(k\pi)^2} \leq \frac{1}{(N\pi)^2}$ pour $k \geq N$ et $\|\overline{v} * e_j\| \leq \|\overline{v}\|\, \xi_j$ pour le second :
 \[
 \frac{1}{\xi_j} \|\overline{B}(e_j, 0)\| \leq \frac{a_2}{d_2 \left((2N-1)\pi\right)^2} + \frac{2 c_2 \|\overline{v}\|_{\ell^1_\nu}}{d_2 (N\pi)^2}.
 \]
 
-On pourrait aussi garder $a_2 e_0 - 2c_2\overline{v}$ en un seul bloc, ce qui donne la borne $\frac{\|a_2 e_0 - 2c_2\overline{v}\|}{d_2(N\pi)^2}$, meilleure pour la plupart de nos solutions.
+\emph{Variante.} On pourrait aussi garder $a_2 e_0 - 2c_2\overline{v}$ en un seul bloc. Comme $e_0$ est l'élément neutre de la convolution, $a_2 e_j - 2c_2\, \overline{v} * e_j = (a_2 e_0 - 2c_2 \overline{v}) * e_j$, dont tous les modes sont d'indice $\geq N$. On a donc $\overline{B}(e_j, 0) = -(d_2\Delta)^{-1}\big((a_2 e_0 - 2c_2\overline{v}) * e_j\big)$, et en majorant tous les $\frac{1}{(k\pi)^2}$ par $\frac{1}{(N\pi)^2}$ :
+\[
+\frac{1}{\xi_j} \|\overline{B}(e_j, 0)\| \leq \frac{\|a_2 e_0 - 2c_2\overline{v}\|}{d_2 (N\pi)^2}, \qquad \|a_2 e_0 - 2c_2\overline{v}\| = |a_2 - 2c_2 \overline{v}_0| + 2c_2 \sum_{k \geq 1} \xi_k |\overline{v}_k|.
+\]
+Les deux bornes ne se comparent pas directement. La première divise le terme en $a_2$ par $\left((2N-1)\pi\right)^2 \approx 4 (N\pi)^2$, alors que la seconde le divise seulement par $(N\pi)^2$. Mais dans la seconde, le mode $0$ fait apparaître $a_2 - 2c_2\overline{v}_0$, où $\overline{v}_0 = \int_0^1 \overline{v}$ est la moyenne de $\overline{v}$ : il y a une compensation, alors que l'inégalité triangulaire garde $a_2 + 2c_2|\overline{v}_0|$. Avec nos paramètres ($a_2 = c_2 = 1$), en multipliant les deux bornes par $d_2 (N\pi)^2$ et en approchant $(2N-1)^2$ par $4N^2$, les termes $2c_2 \sum_{k \geq 1} \xi_k |\overline{v}_k|$ sont les mêmes des deux côtés, et la seconde borne est meilleure dès que
+\[
+|1 - 2\overline{v}_0| < \frac{1}{4} + 2\overline{v}_0, \qquad \text{c'est-à-dire} \qquad \overline{v}_0 > \frac{3}{16} \approx 0{,}19.
+\]
+C'est le cas de nos solutions de modes 1 à 3 ($\overline{v}_0 \approx 0{,}59$, $0{,}44$ et $0{,}29$), mais pas de la solution 3 de mode 4 ($\overline{v}_0 \approx 0{,}11$). Dans les calculs, on a gardé la première borne.
 \end{itemize}
 
 \emph{Conclusion.} En ajoutant la correction $c_\tau \eta_\psi$ aux colonnes spatiales et $c_\tau \eta_\tau$ à la colonne $e_\tau$ (avec $c_\tau = \|A_N e_\tau\|$ comme pour $Y$), on prend
 \[
-Z_1 = \max\left( \max\left( \max_{j \leq 2N-2} \frac{1}{\xi_j} \|\overline{B}(e_j, 0)\|,\; \frac{a_2}{d_2 \left((2N-1)\pi\right)^2} + \frac{2 c_2 \|\overline{v}\|_{\ell^1_\nu}}{d_2 (N\pi)^2} \right) + c_\tau \eta_\psi,\;\; \|\overline{B}\, e_\tau\| + c_\tau \eta_\tau \right).
+Z_1 = \max\left( \max\left( \max_{j \leq 2N-2} \frac{1}{\xi_j} \|\overline{B}(e_j, 0)\|,\; \frac{a_2}{d_2 \left((2N-1)\pi\right)^2} + \frac{2 c_2 \|\overline{v}\|_{\ell^1_\nu}}{d_2 (N\pi)^2} \right) + c_\tau \eta_\psi,\; \|\overline{B}\, e_\tau\| + c_\tau \eta_\tau \right).
 \]
 
-\textbf{Calcul de $Z_2$} :
-
+\textbf{Calcul de $Z_2$}\par\nobreak
 Ici il faut contrôler $w = 1/v$ non plus seulement en $\overline{v}$, mais pour tout $v$ dans une boule autour de $\overline{v}$. Soit $r^* > 0$.
 
 On a besoin de montrer que l'inverse est localement lipschitzienne autour de $\overline{X}$. On aimerait une inégalité de la forme :
@@ -862,7 +901,7 @@ On met tout cela ensemble, en utilisant que $\|v \mapsto \langle u, v \rangle\|_
 
 où l'on a écrit $\tau v^{-3} - \overline{\tau}\, \overline{v}^{-3} = \overline{\tau} \left( v^{-3} - \overline{v}^{-3} \right) + (\tau - \overline{\tau})\, v^{-3}$.
 
-\textbf{Prise en compte de la troncature.} On ne connaît pas $\overline{v}^{-1}$ mais seulement l'inverse approché $\tilde{w}$. D'après le lemme 4.1, on a $\|\overline{v}^{-1}\| \leq W = \frac{\|\tilde{w}\|}{1 - \varepsilon}$.
+\emph{Prise en compte de la troncature.} On ne connaît pas $\overline{v}^{-1}$ mais seulement l'inverse approché $\tilde{w}$. D'après le lemme 4.1, on a $\|\overline{v}^{-1}\| \leq W = \frac{\|\tilde{w}\|}{1 - \varepsilon}$.
 
 On pose $q = W r^*$ et on choisit $r^* < 1/W$ pour avoir $q < 1$. Comme $x \mapsto \frac{x^2}{1 - x r^*}$ est croissante, la majoration précédente donne, pour tout $v \in B_{r^*}(\overline{v})$ :
 \[
@@ -891,12 +930,12 @@ et donc
 Z_2 = \|A\|_{op}\, L
 \]
 
-\textbf{Norme de $A$.} $A$ est diagonale par blocs, donc $\|A\|_{op} = \max\left( \|A_N\|_{op},\; \|\Pi^{\geq N} (d_2 \Delta)^{-1} \Pi^{\geq N}\|_{op} \right)$. Le bloc infini est diagonal de coefficients $-\frac{1}{d_2 (k \pi)^2}$ pour $k \geq N$, et la norme du bloc fini est le max des normes de ses colonnes $(A_j^v, A_j^\tau)$ :
+\emph{Norme de $A$.} $A$ est diagonale par blocs, donc $\|A\|_{op} = \max\left( \|A_N\|_{op},\; \|\Pi^{\geq N} (d_2 \Delta)^{-1} \Pi^{\geq N}\|_{op} \right)$. Le bloc infini est diagonal de coefficients $-\frac{1}{d_2 (k \pi)^2}$ pour $k \geq N$, et la norme du bloc fini est le max des normes de ses colonnes $(A_j^v, A_j^\tau)$ :
 \[
 \|A\|_{op} = \max\left( \max_{j < N} \frac{1}{\xi_j} \left( \|A_j^v\|_{\ell^1_\nu} + |A_j^\tau| \right),\; \|A_\tau^v\|_{\ell^1_\nu} + |A_\tau^\tau|,\; \frac{1}{d_2 (N\pi)^2} \right)
 \]
 
-\textbf{Conclusion.} Si $2 Y Z_2 < (1 - Z_1)^2$, le plus petit $r$ vérifiant $Y + Z_1 r + \frac{1}{2} Z_2 r^2 \leq r$ est
+\emph{Conclusion.} Si $2 Y Z_2 < (1 - Z_1)^2$, le plus petit $r$ vérifiant $Y + Z_1 r + \frac{1}{2} Z_2 r^2 \leq r$ est
 \[
 r_{min} = \frac{1 - Z_1 - \sqrt{(1 - Z_1)^2 - 2 Y Z_2}}{Z_2}
 \]
@@ -940,7 +979,49 @@ $Z_1$ est petit (inférieur à $10^{-2}$), ce qui montre que $A$ est une bonne a
 
 Les solutions $2$ et $4$ (mode $1$) se déduisent l'une de l'autre par la symétrie $x \mapsto 1 - x$, et on retrouve bien exactement les mêmes bornes, ce qui est rassurant.
 
-Pour les solutions $1$ et $5$, c'est plus surprenant. Ce sont les deux solutions de mode $2$ : la solution $1$ a son minimum aux bords ($\overline{v}(0) = 0{,}032$), et la solution $5$ a son maximum aux bords ($\overline{v}(0) = 0{,}69$). Elles ont le même $\overline{\tau}$, le même $\min \overline{v}$, le même $Y$ et le même $Z_1$, mais $Z_2$ est environ $40$ fois plus grand pour la solution $5$. Comme $Z_2 = \|A\|\, L$ et que $L$ ne dépend que de $W$ et de $\overline{\tau}$, qui sont les mêmes, la différence vient de $\|A\|$ : on trouve $\|A\| \approx 3{,}8$ pour la solution $1$ et $\|A\| \approx 166$ pour la solution $5$. Pour le moment, on n'a pas trouvé d'argument permettant de l'expliquer.
+\textbf{Cas des deux solutions de mode $2$}\par\nobreak
+Pour les solutions $1$ et $5$, c'est plus surprenant. Ce sont les deux solutions de mode $2$ : la solution $1$ a son minimum aux bords ($\overline{v}(0) = 0{,}032$), et la solution $5$ a son maximum aux bords ($\overline{v}(0) = 0{,}69$). Elles ont le même $\overline{\tau}$, le même $\min \overline{v}$, le même $Y$ et le même $Z_1$, mais $Z_2$ est environ $40$ fois plus grand pour la solution $5$. Comme $Z_2 = \|A\|\, L$ et que $L$ ne dépend que de $W$ et de $\overline{\tau}$, qui sont les mêmes, la différence vient de $\|A\|$ : on trouve $\|A\| \approx 3{,}8$ pour la solution $1$ et $\|A\| \approx 166$ pour la solution $5$.
+
+On a un début d'explication, en analysant numériquement les matrices $DH^{<N}$ et $A_N$ des deux solutions. Les deux solutions sont tracées sur la Figure 4.2 (à gauche) : elles se déduisent l'une de l'autre par la translation $x \mapsto x + 1/2$ (en prolongeant $\overline{v}$ par parité et périodicité), qui change seulement le signe de certains de leurs coefficients, tous d'indice pair.
+
+On commence par séparer les modes pairs et les modes impairs. Comme $\cos(k\pi(1 - x)) = (-1)^k \cos(k\pi x)$, une fonction qui n'a que des modes pairs est symétrique par rapport à $x = 1/2$, et une fonction qui n'a que des modes impairs est antisymétrique. Les solutions de mode $2$ n'ont que des modes pairs, et $DH(\overline{X})$ ne mélange pas ces deux types de perturbations $(h, h_\tau)$ : le terme $d_2 \Delta h + a_2 h$ garde chaque mode, $\overline{v} * h$ est symétrique si $h$ l'est et antisymétrique si $h$ l'est, la ligne $G$ vérifie $\langle \psi(\overline{X}), h \rangle = 0$ si $h$ est antisymétrique (car $\psi(\overline{X})$ est symétrique), et la colonne de $\tau$, $-b_2 e_0$, est symétrique. En rangeant les inconnues avec d'abord les modes pairs et $\tau$, puis les modes impairs, $DH^{<N}$ est donc diagonale par blocs :
+\[
+DH^{<N} = \begin{pmatrix} P & 0 \\ 0 & I \end{pmatrix}, \qquad A_N = \begin{pmatrix} P^{-1} & 0 \\ 0 & I^{-1} \end{pmatrix},
+\]
+
+où $P$ agit sur les perturbations symétriques et $I$ sur les perturbations antisymétriques. Les valeurs singulières de $DH^{<N}$ sont celles de $P$ et celles de $I$, et $\|A\|$ est grand dès qu'un des deux blocs est presque singulier.
+
+Pour les deux solutions, $P$ est le même aux signes près (la translation ne change que des signes de coefficients pairs), donc il a les mêmes valeurs singulières : la plus petite vaut $\approx 0{,}25$. En revanche, la plus petite valeur singulière de $I$ vaut $\approx 0{,}40$ pour la solution $1$, et seulement $\approx 7 \cdot 10^{-3}$ pour la solution $5$. Dans le calcul de $\|A\|$ colonne par colonne (voir IV. 1), le maximum est d'ailleurs atteint pour la colonne du mode $1$ (impair) pour la solution $5$, alors qu'il est atteint pour la colonne du mode $2$ (pair) pour la solution $1$. Le bloc antisymétrique de la solution $5$ est donc presque singulier, et le vecteur singulier associé est proche de $\overline{v}'$ (Figure 4.2, à droite).
+
+Cela vient de l'invariance par translation. Translater $\overline{v}$ d'un petit $s$ revient à lui ajouter environ $s\, \overline{v}'$, puisque $\overline{v}(x + s) \approx \overline{v}(x) + s\, \overline{v}'(x)$. Comme $\overline{v}$ est symétrique par rapport à $x = 1/2$, en dérivant $\overline{v}(1 - x) = \overline{v}(x)$ on obtient $\overline{v}'(1 - x) = -\overline{v}'(x)$ : $\overline{v}'$ est antisymétrique, n'a que des modes impairs, et c'est donc le bloc $I$ qui est concerné.
+
+Si $s \mapsto X(s)$ est une famille continue de solutions avec $X(0) = \overline{X}$, en dérivant $H(X(s)) = 0$ en $s = 0$, on obtient
+\[
+DH(\overline{X})\, X'(0) = 0.
+\]
+
+Or l'équation $F = 0$ ne dépend pas de $x$ : sur $\mathbb{R}$, toute translatée $x \mapsto \overline{v}(x + s)$ serait encore solution, et comme sa dérivée par rapport à $s$ en $s = 0$ est $\overline{v}'$, on aurait exactement $\overline{v}'$ dans le noyau. On le vérifie en dérivant $F(\overline{v}, \overline{\tau}) = 0$ par rapport à $x$ :
+\[
+d_2 (\overline{v}')'' + (a_2 - 2 c_2 \overline{v})\, \overline{v}' = 0, \qquad \text{c'est-à-dire} \qquad DF_v(\overline{X})\, \overline{v}' = 0,
+\]
+
+et la ligne $G$ ne voit pas $\overline{v}'$, qui est antisymétrique.
+
+Sur $[0, 1]$, la condition de Neumann empêche de translater : $\overline{v}'$ ne la vérifie pas, puisque $(\overline{v}')'(0) = \overline{v}''(0)$. Tout dépend alors de ce qui se passe près des bords :
+\begin{itemize}
+\item pour la solution $5$, le creux est en $x = 1/2$, loin des bords, où $\overline{v}$ est presque constante ($\overline{v}''(0) \approx -3{,}9$) : translater un peu le creux ne change presque rien près des bords, la translatée est presque une solution, et le bloc $I$ est presque singulier ;
+\item pour la solution $1$, les creux sont aux bords ($\overline{v}''(0) \approx 33$) : la condition de Neumann les bloque, et le bloc $I$ reste bien inversible.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+{\small Figure 4.2}\\[2pt]
+\includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{plot/plot_IV_4/plot_2.png}
+\end{figure}
+
+On n'est donc pas proche d'une bifurcation : $DH$ reste inversible, et sa plus petite valeur singulière ne s'annule pas, ce qui est cohérent avec la partie III. 2. 2. Il s'agit plutôt d'une invariance par translation approchée, qui rend $DH$ mal conditionnée. En suivant la branche de mode $2$ qui a son maximum aux bords, la plus petite valeur singulière sur les modes impairs décroît très vite quand $d_2 \to 0$ : environ $10^{-1}$ pour $d_2 = 0{,}01$, $7 \cdot 10^{-3}$ pour $d_2 = 0{,}005$, $3 \cdot 10^{-5}$ pour $d_2 = 0{,}002$ et $5 \cdot 10^{-8}$ pour $d_2 = 0{,}001$. Sur l'autre branche de mode $2$, elle reste de l'ordre de $0{,}35$. Pour les solutions de cette branche, comme la solution $5$, $\|A\|$, et donc $Z_2$, augmentent très vite quand $d_2$ diminue ($\|A\| \approx 5 \cdot 10^4$ pour $d_2 = 0{,}002$), et la preuve ne devrait plus s'appliquer pour des $d_2$ plus petits. Une façon de contourner ce problème serait d'utiliser la symétrie : la solution $5$ est symétrique par rapport à $x = 1/2$, et $H$ envoie les fonctions qui n'ont que des modes pairs sur elles-mêmes. En faisant la preuve dans ce sous-espace, la direction $\overline{v}'$ n'existe plus, et on devrait retrouver des bornes du même ordre que pour la solution $1$.
+
+On s'attend à ce que ce phénomène ne soit pas propre au mode $2$ : il devrait apparaître dès qu'une solution a un creux à l'intérieur de $[0, 1]$, loin des bords, qui peut presque être translaté, ce qui est par exemple le cas des solutions de modes $3$ et $4$ (Figure 4.1). Comme une solution de mode $k$ pour $d_2$ se déduit d'une solution de mode $1$ pour $k^2 d_2$ (Proposition 3.5), l'effet devrait apparaître pour des valeurs de $d_2$ d'autant plus petites que $k$ est grand. L'astuce de la symétrie ne suffirait alors plus en général, puisque les solutions de mode impair ne sont pas symétriques par rapport à $x = 1/2$.
 
 \section*{V. Conclusion et suite du projet}
 
@@ -951,7 +1032,7 @@ Les prochains points qu'on souhaite traiter sont les suivants :
 \begin{itemize}
 \item \textbf{Retour au système $(1.1)$.} Le résultat de Lou, Ni et Yotsutani montre que les solutions stationnaires de $(1.1)$ convergent vers des solutions de $(1.3)$ ou $(1.4)$ quand $\rho_{12} \to +\infty$. On aimerait voir si l'on peut faire le chemin inverse : à partir d'une solution de $(1.4)$, trouver une solution stationnaire de $(1.1)$ pour $\rho_{12}$ grand. Si c'est possible, on voudrait aussi estimer à quel point ces deux solutions sont proches, éventuellement avec une preuve assistée par ordinateur comme en partie IV.
 \item \textbf{Petites valeurs de $d_2$.} Quand $d_2 \to 0$, la couche limite demande plus de modes (voir II. 3). En augmentant $N$, on a vu que le changement de signe du déterminant observé pour $d_2 \approx 2 \cdot 10^{-4}$ sur les branches de mode $3$ vient a priori de la troncature (voir III. 2. 3). Il reste à étudier les valeurs de $d_2$ encore plus petites, pour lesquelles on ne peut pas conclure même avec $N = 300$.
-\item \textbf{Solutions de mode $2$.} Comprendre pourquoi $\|A\|$, et donc $Z_2$, est beaucoup plus grand pour la solution de mode $2$ qui a son maximum aux bords, alors que les autres bornes sont les mêmes pour les deux solutions de mode $2$.
+\item \textbf{Solutions avec un creux intérieur.} Vérifier que le phénomène observé en IV. 4 pour la solution de mode $2$ qui a son maximum aux bords se retrouve pour toutes les solutions ayant un creux à l'intérieur de $[0, 1]$ (par exemple celles de modes $3$ et $4$), et rendre l'explication quantitative. Il faudra ensuite adapter la preuve pour que $\|A\|$ n'explose pas quand $d_2 \to 0$ : pour les solutions symétriques par rapport à $x = 1/2$, en la faisant dans le sous-espace des fonctions symétriques ; pour les autres, en traitant à part les directions presque dans le noyau.
 \item \textbf{Validation le long des branches.} Appliquer la preuve à des solutions prises à différentes valeurs de $d_2$, pour voir jusqu'où elle fonctionne. On s'attend à ce que $Z_2$ devienne trop grand quand $\overline{v}$ s'approche de $0$ ; il faudra alors améliorer cette borne, ou réduire $Y$ en recalculant les solutions avec un inverse plus précis.
 \item \textbf{Rigueur de la preuve.} Contrôler les erreurs d'arrondi dans le calcul des bornes $Y$, $Z_1$ et $Z_2$, par exemple en utilisant l'arithmétique d'intervalles.
 \item \textbf{Autres régimes.} Étudier d'autres valeurs des paramètres, par exemple le cas $B < A < (B+C)/2$ ou le cas de faible compétition $B > C$, en faisant varier plusieurs paramètres à la fois. Le cas $B < A < (B+C)/2$ nous semble particulièrement intéressant : d'après le calcul de la remarque de la partie III. 2. 1, on a alors $a_2 - 2c_2 c^* > 0$, et $\mu_k$ s'annule pour $d_2 = \frac{B+C-2A}{C-B}\frac{a_2}{(k\pi)^2}$. Pour $k = 1$, c'est exactement le seuil du Théorème 3.3. Des branches de solutions non constantes pourraient donc partir de la solution constante dans ce régime. On n'a pas encore eu le temps d'étudier ce cas, mais c'est un point qu'on aimerait traiter lors de la prochaine période.
