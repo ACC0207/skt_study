@@ -38,6 +38,7 @@ pip install -e ".[dev]"
 python -m skt.approx_solution   # solutions approchées
 python -m skt.continuation_d2   # continuation en d2
 python -m skt.cap               # preuve assistée par ordinateur
+python -m skt.conditionnement   # partie IV. 4 : Figure 4.2, valeurs singulières de DH et ||A|| (solutions de mode 2)
 ```
 
 Les paramètres se modifient dans `src/skt/parameters.py`.
