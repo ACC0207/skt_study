@@ -238,5 +238,37 @@ def main():
         #plot.plot_sol_cap(x_barre, y_val, z1_val, z2_val, r_star,True)
 
 
+def norme_A(X_barre, p, nu=1.0):
+  """Norme d'opérateur de A (même calcul que dans eval_Z2) : max des colonnes de A_N et du bloc infini.
+  Nécessaire pour conditionnement"""
+  d_2 = p[6]
+  N = len(X_barre) - 1
+  A_N = np.linalg.inv(H_DH(X_barre, p)[1])
+  max_col = 0.0
+  for j in range(N + 1):
+    ksi_j = 1.0 if j == 0 or j == N else 2.0 * (nu ** j)
+    max_col = max(max_col, (norme_l1_nu_modes(A_N[:N, j], nu=nu) + np.abs(A_N[-1, j])) / ksi_j)
+  return max(max_col, 1 / (d_2 * ((np.pi * N) ** 2)))
+
+
+def conditionnement(X_barre, p, nu=1.0):
+  """Analyse de DH^{<N}(X_barre) utilisée en IV. 4 (pour les deux solutions de mode 2).
+  Renvoie ||A||, la plus petite valeur singulière de DH^{<N}, et celles des blocs
+  'pairs' (modes pairs et tau) et 'impairs' (modes impairs). La séparation n'a de sens
+  que si v_barre n'a que des modes pairs donc on renvoie aussi le couplage entre les blocs quit doit être nul."""
+  N = len(X_barre) - 1
+  DH = H_DH(X_barre, p)[1]
+  pairs = list(range(0, N, 2)) + [N]
+  impairs = list(range(1, N, 2))
+  sv = lambda M: np.linalg.svd(M, compute_uv=False)[-1]
+  return {
+    "norme_A": norme_A(X_barre, p, nu),
+    "sigma_min": sv(DH),
+    "sigma_min_pairs": sv(DH[np.ix_(pairs, pairs)]),
+    "sigma_min_impairs": sv(DH[np.ix_(impairs, impairs)]),
+    "couplage_pairs_impairs": float(max(np.abs(DH[np.ix_(pairs, impairs)]).max(), np.abs(DH[np.ix_(impairs, pairs)]).max())),
+  } ## renvoie le max des coefficients (i,j) de DH avec i impair et j pair ou inversement
+
+
 if __name__ == "__main__":
     main()

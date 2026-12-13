@@ -521,3 +521,46 @@ def plot_monotone_branch_validation(tableau_sol_d2, params=None):
 
   fig.tight_layout(rect=[0.02, 0.0, 1.0, 0.96])
   plt.show()
+
+
+def plot_mode2_translation(X_1, X_5, p):
+  """Figure 4.2 : les deux solutions de mode 2 (X_1 : minimum aux bords, X_5 : maximum aux bords)
+  et, pour X_5, le vecteur singulier du bloc impair de DH associé à la plus petite valeur
+  singulière, comparé à la dérivée v_barre' (translation presque admissible du creux intérieur)."""
+  from skt.cap import H_DH  ## import local : cap importe déjà plot
+
+  x = np.linspace(0, 1, 500)
+  fig, (ax, ax_h) = plt.subplots(1, 2, figsize=(12, 4.5))
+
+  for X, nom, couleur in ((X_1, "Solution 1", "tab:blue"), (X_5, "Solution 5", "tab:orange")):
+    ax.plot(x, utils.eval_cos_series(X[:-1], x), color=couleur, lw=2.5,
+            label=rf"{nom} ($\bar v(0)$ = {utils.eval_cos_series(X[:-1], np.array([0.0]))[0]:.3f})")
+  ax.set_title(rf"Les deux solutions de mode 2 ($\bar\tau$ = {X_1[-1]:.4f})")
+  ax.set_ylabel(r"$\bar v(x)$")
+  ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2)
+
+  ## bloc impair de DH pour la solution 5 et vecteur singulier associé à sigma_min
+  v = np.asarray(X_5[:-1]); N = len(v)
+  DH = H_DH(np.asarray(X_5), p)[1]
+  impairs = np.arange(1, N, 2)
+  _, S, Vt = np.linalg.svd(DH[np.ix_(impairs, impairs)])
+  h = np.zeros(N); h[impairs] = Vt[-1]
+  h_x = utils.eval_cos_series(h, x)
+  k = np.arange(N)
+  vp_x = -2.0 * np.sin(np.outer(x, k) * np.pi) @ (k * np.pi * v)   ## v_barre'
+  h_x *= np.sign(np.dot(h_x, vp_x)) / np.max(np.abs(h_x))
+  vp_x /= np.max(np.abs(vp_x))
+  ax_h.plot(x, vp_x, color="tab:orange", lw=2.5, label=r"$\bar v'$ (normalisée)")
+  ax_h.plot(x, h_x, color="black", lw=1.8, ls="--",
+            label=rf"vecteur singulier ($\sigma_{{min}}$ = {S[-1]:.1e})")
+  ax_h.set_title("Solution 5 : direction presque dans le noyau de $DH$")
+  ax_h.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2)
+
+  for a in (ax, ax_h):
+    a.set_xlim(0, 1)
+    a.set_xlabel("$x$")
+    a.grid(alpha=0.3)
+    for side in ("top", "right"):
+      a.spines[side].set_visible(False)
+  fig.tight_layout()
+  return fig
