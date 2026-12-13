@@ -222,3 +222,13 @@ __marimo__/
 .pytest_cache/
 __pycache__/
 *.egg-info/
+
+# Fichiers temporaires LaTeX
+*.aux
+*.fdb_latexmk
+*.fls
+*.nav
+*.out
+*.snm
+*.toc
+*.synctex.gz

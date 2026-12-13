@@ -1,0 +1,714 @@
+\documentclass[french, handout]{beamer}
+
+\mode<presentation>
+{
+  \usetheme{Darmstadt}
+  \usecolortheme{beaver}
+  \usefonttheme{serif}
+  \setbeamertemplate{navigation symbols}{}
+  \setbeamertemplate{caption}[numbered]
+  \setbeamertemplate{theorems}[numbered]
+}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath, amssymb}
+\newtheorem{proposition}[theorem]{Proposition}
+\usepackage{xcolor}
+% Les points des listes s'affichent un par un
+\beamerdefaultoverlayspecification{<+->}
+% Diapo de titre au début de chaque partie
+\AtBeginSection[]{
+  \begin{frame}
+    \vfill
+    \begin{beamercolorbox}[sep=8pt,center,shadow=true,rounded=true]{title}
+      \usebeamerfont{title}\insertsection
+    \end{beamercolorbox}
+    \vfill
+  \end{frame}
+}
+
+\title{Étude du système SKT limite}
+\author{Etienne Chevrolat et Adrien Chaudeurge}
+\institute{École polytechnique}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Plan}
+  \tableofcontents
+\end{frame}
+
+
+\section{Introduction}
+
+\begin{frame}{Le système Lotka-Volterra}
+\begin{itemize}
+\item Le système d'EDO Lotka-Volterra, modèle de compétition :
+
+\[
+\begin{cases}
+\dfrac{du}{dt} = u(a_1 - c_1v)\quad\text{sur } [0, T], \\[6pt]
+\dfrac{dv}{dt} = v(a_2 - b_2u)\quad\text{sur } [0, T].
+\end{cases}
+\]
+
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Ajout d'une dépendance spatiale et terme de diffusion}
+\begin{itemize}
+\item On ajoute un terme quadratique ainsi qu'une diffusion en espace, sur $\Omega \subset \mathbb{R}^n$ borné, avec $\Omega_T = \Omega \times (0, T)$ :
+{\small
+\[
+\begin{cases}
+\partial_t u = d_1 \Delta u + u(a_1 - b_1u - c_1v)\quad\text{dans } \Omega_T, \\[6pt]
+\partial_t v = d_2 \Delta v + v(a_2 - b_2u - c_2v)\quad\text{dans } \Omega_T, \\[6pt]
+\partial_\nu u = \partial_\nu v = 0\quad\text{sur } \partial\Omega_T, \\[6pt]
+u(x,0)=u_0(x), \ v(x,0)=v_0(x) \quad\text{dans } \Omega.
+\end{cases}
+\]
+}
+\item Instabilité des solutions stationnaires positives non constantes (Kishimoto et Weinberger)
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Le système SKT}
+\begin{itemize}
+\item On ajoute des termes $ \rho_{ij}$ de diffusions croisées et quadratiques :
+{\small
+\[
+\begin{cases}
+\partial_t u = \Delta\big[(d_1 + \rho_{11}u + \rho_{12}v)u \big] + u(a_1 - b_1u - c_1v)\;\;\text{dans } \Omega_T, \\[6pt]
+\partial_t v = \Delta\big[(d_2 + \rho_{21}u + \rho_{22}v)v \big] + v(a_2 - b_2u - c_2v)\;\;\text{dans } \Omega_T, \\[6pt]
+\partial_\nu u = \partial_\nu v = 0\quad\text{sur } \partial\Omega_T, \\[6pt]
+u(x,0)=u_0(x), \ v(x,0)=v_0(x) \quad\text{dans } \Omega.
+\end{cases}
+\]
+}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Cadre de Lou, Ni et Yotsutani (2004)}
+\begin{itemize}
+\item Cadre du papier de Lou et al., $\rho_{11} = \rho_{22} = \rho_{21} = 0$ :
+{\small
+\[
+\begin{cases}
+\partial_t u = \Delta\big[(d_1 + \textcolor{red}{\rho_{12}}v)u \big] + u(a_1 - b_1u - c_1v)\quad\text{dans } \Omega_T, \\[6pt]
+\partial_t v = d_2 \Delta v + v(a_2 - b_2u - c_2v)\quad\text{dans } \Omega_T, \\[6pt]
+\partial_\nu u = \partial_\nu v = 0\quad\text{sur } \partial\Omega_T, \\[6pt]
+u(x,0)=u_0(x), \ v(x,0)=v_0(x) \quad\text{dans } \Omega.
+\end{cases}
+\]
+}
+\item On s'intéresse à des solutions stationnaires lorsque $\rho_{12} \to +\infty$.
+
+\item On note $A = \dfrac{a_1}{a_2}$, $B = \dfrac{b_1}{b_2}$, $C = \dfrac{c_1}{c_2}$, et $0 = \lambda_0 < \lambda_1 < \dots$ les valeurs propres de $-\Delta$ sur $\Omega$.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Théorème (solutions des systèmes limites)}
+
+{\small
+\begin{theorem}[Lou, Ni, Yotsutani]
+\setlength{\abovedisplayskip}{1pt}\setlength{\belowdisplayskip}{1pt}
+On suppose $n \leq 3$, $B \neq A \neq C$ et $a_2/d_2 \neq \lambda_i$ pour tout $i \geq 1$. Soit $\rho_{12,k} \to +\infty$ et $(u_k, v_k)$ une solution stationnaire positive associée. Alors, à extraction près, l'un des deux cas suivants a lieu :
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item[(i)] $(u_k, \rho_{12,k}v_k)$ converge uniformément vers une solution positive $(u,v)$ de
+\[
+\begin{cases}
+\Delta\big[(d_1 + v)u \big] + u(a_1 - b_1u) = 0 \quad\textup{dans } \Omega, \\
+d_2\Delta v + v(a_2 - b_2u) = 0 \quad\textup{dans } \Omega, \\
+\partial_\nu u = \partial_\nu v = 0 \quad\textup{sur } \partial\Omega.
+\end{cases}
+\]
+\item[(ii)] $(u_k, v_k)$ converge vers $(\frac{\tau}{v}, v)$, avec $\tau > 0$ une constante et $(v,\tau)$ solution de
+\[
+\begin{cases}
+d_2\Delta v + v(a_2 - c_2v) - b_2\tau = 0 \quad\textup{dans } \Omega, \\
+v > 0 \quad\textup{dans } \Omega, \qquad \partial_\nu v = 0 \quad\textup{sur } \partial\Omega, \\
+\displaystyle\int_\Omega \frac{1}{v}\Big(a_1 - b_1\frac{\tau}{v} - c_1v\Big)\,\mathrm{d}x = 0.
+\end{cases}
+\]
+\end{itemize}
+\end{theorem}
+}
+
+\end{frame}
+
+\begin{frame}{Notre étude}
+
+Durant notre première partie d'EA, nous avons étudié le système limite du cas (ii), en dimension $n = 1$ sur $\Omega = (0, 1)$, d'inconnues $(v, \tau)$ :
+
+\[
+\boxed{
+\begin{cases}
+d_2\Delta v + v(a_2 - c_2v) - b_2\tau = 0 \quad\text{dans } \Omega, \\[6pt]
+v > 0 \quad\text{dans } \Omega, \qquad \partial_\nu v = 0 \quad\text{sur } \partial\Omega, \\[6pt]
+\displaystyle\int_\Omega \frac{1}{v}\Big(a_1 - b_1\frac{\tau}{v} - c_1v\Big)\,\mathrm{d}x = 0.
+\end{cases}
+}
+\]
+
+\end{frame}
+
+
+\begin{frame}{Motivations}
+\begin{itemize}
+  \item Les papiers de Lou et al. décrivent l'existence ou non de solutions du système en fonction des paramètres.
+  \item La résolution numérique donne des solutions approchées du système 
+  \item Comment montrer l'existence de vraies solutions du système proches des solutions approchées ? 
+\end{itemize}
+
+
+\end{frame}
+
+\begin{frame}{Objectifs de l'EA}
+\begin{itemize}
+  \item Comprendre le passage vers le système limite et les preuves d'existence théorique des solutions
+  \item Implémenter une méthode de résolution numérique approchée du système 
+  \item Comprendre la structure des solutions, étude des bifurcations par continuation
+  \item Mettre en oeuvre et adapter une méthode de preuve par ordinateur
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Préliminaire : vers le système limite}
+Schéma de preuve (Lou et Ni, 1999) :
+\begin{itemize}
+\item On divise la première équation stationnaire par $\rho_{12}$ :
+{\small
+\[
+\Delta(uv) + \frac{d_1}{\rho_{12}}\Delta u + \frac{u(a_1 - b_1u - c_1v)}{\rho_{12}} = 0 \quad\text{dans } \Omega.
+\]
+}
+\item Les solutions positives sont majorées uniformément, indépendamment de $\rho_{12}$.
+\item Si $\rho_{12,k} \to +\infty$, alors à extraction près $u_kv_k$ converge uniformément vers une fonction harmonique. Avec les conditions de Neumann, c'est une constante $\tau \geq 0$.
+\item Deux cas :
+  \begin{itemize}
+  \item $\tau = 0$ : $v_k \to 0$, et $(u_k, \rho_{12,k}v_k)$ converge : système (i) ;
+  \item $\tau > 0$ : $u = \tau/v$ : système (ii).
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+
+\section[Solution approchée]{Obtention de solutions approchées}
+
+\begin{frame}{Cadre de l'étude}
+Pour toute la suite, on fixe :
+\[
+\boxed{a_1 = 4, \quad b_1 = 1, \quad c_1 = 6, \quad a_2 = b_2 = c_2 = 1}
+\]
+donc $A = 4$, $B = 1$ et $C = 6$. Seul $d_2$ reste libre : on prend d'abord $d_2 = 0{,}005$, puis on le fait varier.
+
+\medskip
+
+Dans ce cadre, Lou et al. montrent qu'il existe une solution $(v, \tau)$ avec $v$ strictement croissante pour tout $d_2 < 1/\pi^2$, et donnent ses limites :
+\begin{itemize}
+\item $d_2 \to 1/\pi^2$ : $(v, \tau) \to (0, 0)$ ;
+\item $d_2 \to 0$ : $\tau \to 0{,}24$, $v(0) \to 0{,}3$ et $v(x) \to 0{,}6$ pour $x > 0$.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Résolution dans l'espace des coefficients de Fourier}
+  
+\begin{itemize}
+
+
+\item Le problème se ramène à la recherche d'un couple $(v, \tau)$ qui annule les fonctionnelles : 
+\[
+\begin{aligned}
+F(v, \tau) &= d_2 v'' + v(a_2 - c_2 v) - b_2 \tau, \\[6pt]
+G(v, \tau) &= \int_0^1 \frac{1}{v(x)} \left( a_1 - b_1 \frac{\tau}{v(x)} - c_1 v(x) \right) \mathrm{d}x.
+\end{aligned}
+\]
+
+\item Conditions de Neumann : si $v \in \mathcal{C}^2([0,1])$ et $v'(0) = v'(1) = 0$, alors il existe $(v_k)_{k \geq 0}$ tels que
+
+\[
+v(x) = v_0 + 2\sum_{k \geq 1} v_k \cos(k\pi x).
+\]
+
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Résolution dans l'espace des coefficients de Fourier}
+
+\begin{itemize}
+\item On se place donc dans $l_\nu ^1 \times \mathbb{R}$ où 
+{\small
+\[
+l_\nu ^1 = \left\{ (v_n)_n \in \mathbb{C} ^\mathbb{N}, \quad  \|v\|_{l_\nu^1} := | v_0 | + 2\sum_{n=1}^{+\infty} |v_n| \nu ^ n  < +\infty \right\} \quad \nu \geq 1
+\]
+}
+\item On cherche notre solution dans la base des cosinus tronquée à $N$ modes : $(v,\tau) = (v_0, \dots, v_{N-1}, \tau) \in \mathbb{R}^{N+1}$.
+
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Méthode de Newton multidimensionnelle}
+\begin{proposition}[Newton multidimensionnel]
+Soit $H : \mathbb{R}^d \to \mathbb{R}^d$ de classe $\mathcal{C}^2$ et $X^* \in \mathbb{R}^d$ tel que $H(X^*) = 0$ et $DH(X^*)$ est inversible. Alors il existe $r > 0$ et $C > 0$ tels que, pour tout $X_0 \in B(X^*, r)$, la suite
+\[
+X_{n+1} = X_n - DH(X_n)^{-1} H(X_n)
+\]
+est bien définie, converge vers $X^*$, et
+\[
+\|X_{n+1} - X^*\| \leq C\, \|X_n - X^*\|^2.
+\]
+\end{proposition}
+
+
+\end{frame}
+
+\begin{frame}{Application à notre problème}
+En pratique, on tire $X_0 $ aléatoirement :
+\begin{itemize}
+  \item on tire $v_0$ aléatoirement dans [1,3]
+  \item on tire $v_1, \dots, v_{N-1}$ dans [-1,1]
+  \item on construit $X_0 = (v_0, \dfrac{v_i}{\rho^i},\,  \tau_0)$ avec $\rho = 1.3, \, \tau_0 = 0.24$
+\end{itemize} 
+
+\onslide<+->
+Et on résout à chaque itération le système linéaire
+\[
+DH(X_n)\,(X_{n+1} - X_n) = -H(X_n).
+\]
+
+
+\end{frame}
+
+
+
+\begin{frame}{Différentielle de $H$}
+\begin{itemize}
+\item On applique Newton à $H = (F, G)$, d'inconnue $X = (v, \tau)$. Par blocs :
+\[
+DH(v, \tau) =
+\begin{pmatrix}
+\partial_v F & \partial_\tau F \\[2pt]
+\partial_v G & \partial_\tau G
+\end{pmatrix}
+\]
+\item Dans une direction $(h, h_\tau)$ :
+\[
+\begin{aligned}
+DF(v, \tau)(h, h_\tau) &= d_2 h'' + a_2 h - 2 c_2\, v h - b_2 h_\tau, \\[6pt]
+DG(v, \tau)(h, h_\tau) &= \int_0^1 \psi\, h - b_1 h_\tau \int_0^1 \frac{1}{v^2},
+\end{aligned}
+\]
+avec $\psi = -\dfrac{a_1}{v^2} + \dfrac{2 b_1 \tau}{v^3}$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Opérateurs de $DF$ dans la base des cosinus}
+\[
+\boxed{DF(v, \tau)(h, h_\tau) = d_2 h'' + a_2 h - 2 c_2\, v h - b_2 h_\tau}
+\]
+
+\begin{itemize}
+\item Laplacien diagonal : $L = \operatorname{diag}\big(-(k\pi)^2\big)_{0 \leq k \leq N-1}$.
+\item Opérateur de multiplication par $v$ : 
+$(vh)_k = \sum_{j \in \mathbb{Z}} v_{|k-j|}\, h_{|j|}$, donc $vh = M_v h$ avec
+\[
+(M_v)_{kj} =
+\begin{cases}
+v_k & \text{si } j = 0, \\
+v_{|k-j|} + v_{k+j} & \text{si } j \geq 1.
+\end{cases}
+\]
+On garde les N premiers modes : $M_v \in \mathbb{R}^{N\times N}$
+\end{itemize}
+\[
+\onslide<+->
+\partial_v F = d_2 L + a_2 I_N - 2 c_2 M_v \in \mathbb{R}^{N \times N}, \qquad \partial_\tau F = -b_2\, e_0 \in \mathbb{R}^N
+\]
+\end{frame}
+
+\begin{frame}{Opérateurs de $DG$ dans la base des cosinus}
+\[
+\boxed{DG(v, \tau)(h, h_\tau) = \int_0^1 \psi\, h - b_1 h_\tau \int_0^1 \frac{1}{v^2}, \; \text{où} \; \psi = -\frac{a_1}{v^2} + \frac{2 b_1 \tau}{v^3}}
+\]
+
+\begin{itemize}
+\item Difficulté : $w = 1/v$ : on résout $M_v w = e_0$.
+\item Pour calculer $\psi $, on calcule $w^2 \approx M_w w$ et $w^3 \approx M_{w^2}\, w$, d'où
+\[
+\psi = -a_1 w^2 + 2 b_1 \tau\, w^3.
+\]
+\item Intégrale :
+$
+\int_0^1 \psi h \,\mathrm{d}x = (\psi h)_0 = \psi_0 h_0 + 2 \sum_{k=1}^{N-1} \psi_k h_k.
+$
+
+\[
+\partial_v G = \big(\psi_0,\ 2\psi_1,\ \dots,\ 2\psi_{N-1}\big) \in \mathbb{R}^{1 \times N}, \quad \partial_\tau G = -b_1 (w^2)_0 \in \mathbb{R}
+\]
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Solutions approchées}
+\begin{center}
+\makebox[\textwidth][c]{\includegraphics[width=1.1\textwidth]{figures/solutions_newton.pdf}}
+
+{\small De gauche à droite : $\tau = 0{,}196$, $\tau = 0{,}195$ et $\tau = 0{,}091$. Le ratio de convergence est faible (à peu près 5\%)}
+\end{center}
+\end{frame}
+
+\section[Structure et bifurcations]{Structure des solutions et recherche de bifurcations}
+
+\begin{frame}{Théorème d'existence des solutions}
+\begin{theorem}[Lou, Ni, Yotsutani]
+On suppose $B < C$.
+\begin{itemize}
+\item[(i)] Si $d_2 \geq a_2/\pi^2$, il n'y a pas de solution positive non constante.
+\item[(ii)] Si $d_2 < a_2/\pi^2$ et $\frac{B + C}{2} \leq A$, il existe une solution positive $(v, \tau)$ avec $v$ strictement croissante.
+\end{itemize}
+\end{theorem}
+
+
+\end{frame}
+
+\begin{frame}{Solution strictement croissante}
+\begin{center}
+\makebox[\textwidth][c]{\includegraphics[width=1.08\textwidth]{figures/solution_croissante.pdf}}
+
+{\small On retrouve les deux limites, $d_2 \to 0$ et $d_2 \to 1/\pi^2$ ($N = 80$).}
+\end{center}
+\end{frame}
+
+\begin{frame}{Les autres solutions : les modes $k$}
+Une solution est de \textbf{mode $k$} si $v'$ s'annule exactement $k-1$ fois sur $(0,1)$.
+
+\begin{proposition}[Loi d'échelle]
+Soit $(v_1, \tau)$ une solution positive monotone pour $d_2(1)$. 
+En recollant $k$ copies de $v_1$ contractées sur $[j/k, (j+1)/k]$, et retournées une fois sur deux, on obtient une solution $(v_k, \tau)$ de mode $k$, avec le même $\tau$, pour
+\[
+d_2(k) = \frac{d_2(1)}{k^2}.
+\]
+\end{proposition}
+
+\end{frame}
+
+\begin{frame}{Les solutions de modes $1$ à $4$}
+\begin{center}
+\makebox[\textwidth][c]{\includegraphics[width=1.08\textwidth]{figures/modes.pdf}}
+
+{\small Même $\tau \approx 0{,}182$ pour les quatre, et $d_2 \approx 0{,}0404/k^2$.}
+\end{center}
+\end{frame}
+
+\begin{frame}{Principe de la continuation}
+On cherche les zéros d'une fonction $H : \mathbb{R}^n \times \mathbb{R} \to \mathbb{R}^n$ :
+\[
+\boxed{H(X, \lambda) = 0, \qquad X \in \mathbb{R}^n, \quad \lambda \in \mathbb{R}}
+\]
+
+\begin{itemize}
+\item On connaît une solution $(X_0, \lambda_0)$. Comment évolue-t-elle quand $\lambda$ varie ?
+\item Idée naturelle : on fixe $\lambda_1 = \lambda_0 + \Delta\lambda$, puis on résout $H(\cdot, \lambda_1) = 0$ par Newton, en partant de $X_0$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Continuation par pseudo-longueur d'arc}
+On suit la courbe en $W = (X, \lambda) \in \mathbb{R}^{n+1}$. Au point $W_k$, on calcule la tangente $\dot{W}_k \in \ker DH(W_k)$, avec $\|\dot{W}_k\| = 1$.
+
+\medskip
+
+\begin{itemize}
+\item \textbf{Prédiction}, le long de la tangente, avec un pas $\Delta s > 0$ :
+\[
+W_{\text{pred}} = W_k + \Delta s\, \dot{W}_k.
+\]
+\item \textbf{Correction}, orthogonalement à $\dot{W}_k$ : on applique Newton à
+\[
+\boxed{
+H_{\text{ext}}(W) =
+\begin{pmatrix}
+\langle W - W_{\text{pred}}, \dot{W}_k \rangle \\[2pt]
+H(W)
+\end{pmatrix}
+= 0
+}
+\]
+\end{itemize}
+\onslide<+->
+On a ajouté une équation : le système est carré, de taille $n + 1$.
+\end{frame}
+
+\begin{frame}{Un pas de continuation}
+\begin{center}
+\includegraphics[width=0.78\textwidth]{figures/pas_continuation_breden.pdf}
+
+\medskip
+
+Ici $\overline{U}_0 = W_k$, \ $\hat{U}_0 = W_{\text{pred}}$, \ $\overline{U}_1 = W_{k+1}$, et $f = H$.
+
+\medskip
+
+{\footnotesize Source : M. Breden, J.-P. Lessard, M. Vanicat, \emph{Global bifurcation diagram of steady states of systems of PDEs via rigorous numerics}, Acta Appl. Math., 2013, figure 4.}
+\end{center}
+\end{frame}
+
+\begin{frame}{Détection des bifurcations}
+
+\begin{proposition}[Critère de bifurcation]
+Soit $W^*$ un point de la courbe et $\dot{W}^* \in \ker DH(W^*)$ un vecteur tangent unitaire. On note $J = \begin{pmatrix} (\dot{W}^*)^T \\ DH(W^*) \end{pmatrix}$.
+\begin{itemize}
+\item[(i)] Si $\operatorname{rg} DH(W^*) = n$ (point régulier ou de retournement), alors $J$ est inversible.
+\item[(ii)] Si $\operatorname{rg} DH(W^*) = n - 1$ (point de bifurcation), alors $J$ n'est pas inversible. Génériquement, $\det J$ change de signe en ce point le long de la branche.
+\end{itemize}
+\end{proposition}
+
+\onslide<+->
+En pratique, on surveille le signe de $\det DH_{\text{ext}}(W_k)$ à chaque pas.
+\end{frame}
+
+\begin{frame}{Exemple de référence : un diagramme de bifurcation}
+\begin{center}
+\includegraphics[width=0.74\textwidth]{figures/diag_breden.pdf}
+
+{\small États stationnaires $(x, y, z)$ d'un système de réaction-diffusion. \\ Points noirs : bifurcations observées numériquement.}
+
+\smallskip
+
+{\footnotesize Source : Breden, Lessard, Vanicat, Acta Appl. Math., 2013, figure 1.}
+\end{center}
+\end{frame}
+
+\begin{frame}{Application au système limite}
+On applique la méthode à $H = (F, G)$, avec
+\[
+\boxed{X = (v, \tau) \in \mathbb{R}^{N+1}, \qquad \lambda = d_2}
+\]
+
+\begin{itemize}
+\item On part des solutions obtenues par Newton pour $d_2 = 0{,}005$ (modes $1$ à $4$).
+\item On suit chaque branche dans les deux sens, $d_2$ croissant et $d_2$ décroissant, tant que $v > 0$ et $\tau > 0$.
+
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Diagramme de bifurcation 1}
+\begin{center}
+\makebox[\textwidth][c]{\includegraphics[width=1.08\textwidth]{figures/diag_v0.pdf}}
+$N = 80$
+\end{center}
+\end{frame}
+
+\begin{frame}{Diagramme de bifurcation 2}
+\begin{center}
+\makebox[\textwidth][c]{\includegraphics[width=1.08\textwidth]{figures/diag_tau.pdf}}
+
+$N=80$ 
+\end{center}
+\end{frame}
+
+\begin{frame}{Diagramme de bifurcation 3}
+\begin{center}
+\makebox[\textwidth][c]{\includegraphics[width=1.08\textwidth]{figures/diag_v0_tau.pdf}}
+
+{\small Aucune bifurcation détectée ($N = 300$).}
+\end{center}
+\end{frame}
+
+\begin{frame}{Bifurcations détectées : influence de $N$}
+\begin{center}
+\makebox[\textwidth][c]{\includegraphics[width=0.98\textwidth]{figures/influence_N.pdf}}
+\end{center}
+{\small
+\begin{itemize}
+\item Deux bifurcations détectées pour $N = 50$, une pour $N = 100$, aucune pour $N = 300$.
+\end{itemize}
+}
+\end{frame}
+
+
+\section{Preuve par ordinateur}
+
+\begin{frame}{Principe}
+\begin{itemize}
+\item On dispose d'une solution approchée $\overline{X} = (\overline{v}, \overline{\tau})$. 
+\item On veut prouver qu'il existe une vraie solution du système proche de cette solution approchée.
+\item On réécrit le problème comme un point fixe, avec $A$ injectif et proche de $DH(\overline{X})^{-1}$ :
+\[
+\boxed{
+H(X) = 0 \iff X = X - A H(X)
+}
+\]
+\item On montre que $X \mapsto X - AH(X)$ est contractante sur une petite boule autour de $\overline{X}$ : le théorème du point fixe donne une unique solution exacte dans cette boule.
+\item On ne tronque plus : on travaille dans $E = l^1_\nu \times \mathbb{R}$, muni de
+\[
+\|(v, \tau)\| = \|v\|_{l^1_\nu} + |\tau|.
+\]
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Théorème de Newton-Kantorovitch}
+
+{\small
+\begin{theorem}[Newton-Kantorovitch]
+\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+Soient $E$, $E'$ deux espaces de Banach, $\overline{X} \in E$, $r^* > 0$, $H : B_{r^*}(\overline{X}) \subset E \to E'$ de classe $\mathcal{C}^1$ et $A : E' \to E$ linéaire injective. On suppose qu'il existe $Y, Z_1, Z_2 \geq 0$ tels que, pour tout $X \in B_{r^*}(\overline{X})$ :
+\[
+\begin{aligned}
+\|AH(\overline{X})\| &\leq Y, \\
+\|I - A\,DH(\overline{X})\| &\leq Z_1, \\
+\|A(DH(X) - DH(\overline{X}))\| &\leq Z_2 \|X - \overline{X}\|.
+\end{aligned}
+\]
+S'il existe $r \in [0, r^*]$ tel que
+\[
+Y + Z_1 r + \tfrac{1}{2} Z_2 r^2 \leq r \qquad \textup{et} \qquad Z_1 + Z_2 r < 1,
+\]
+alors $H$ admet un unique zéro dans $B_r(\overline{X})$.
+\end{theorem}
+}
+\end{frame}
+
+\begin{frame}{Choix de l'inverse approché $A$}
+\begin{itemize}
+\item On sépare les $N$ premiers modes et $\tau$ des modes $k \geq N$ :
+\[
+\boxed{
+A =
+\begin{pmatrix}
+A_N & 0 \\
+0 & (d_2 \Delta)^{-1}
+\end{pmatrix}
+}
+\]
+\item Bloc fini : $A_N \in \mathbb{R}^{(N+1) \times (N+1)}$ est l'inverse, calculé numériquement, de la différentielle tronquée.
+\item Bloc infini : on ne garde que le terme dominant $d_2 \Delta$. Il est diagonal, donc son inverse multiplie le mode $k$ par
+\[
+-\frac{1}{d_2 (k\pi)^2}.
+\]
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Difficulté : l'inverse $1/\overline{v}$}
+
+\begin{lemma}[Inverse approché]
+Soit $\varepsilon = \|\widetilde{w}\,\overline{v} - 1\|_{l^1_\nu}$. Si $\varepsilon < 1$, alors $\overline{v}$ est inversible et
+\[
+\|\overline{v}^{-1}\| \leq \frac{\|\widetilde{w}\|}{1 - \varepsilon} =: m,
+\qquad
+\|\overline{v}^{-1} - \widetilde{w}\| \leq \frac{\varepsilon\, \|\widetilde{w}\|}{1 - \varepsilon} =: \delta.
+\]
+\end{lemma}
+
+\begin{itemize}
+\item Preuve : série de Neumann, car $l^1_\nu$ est une algèbre de Banach.
+\item $\varepsilon$ se calcule : $\widetilde{w}\,\overline{v}$ n'a qu'un nombre fini de modes.
+\item Avec $\widetilde{w}$ sur $N$ modes, $\varepsilon \approx 10^{-5}$ et le théorème ne s'applique pas. Avec $4N$ modes, $\varepsilon \approx 10^{-15}$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Calcul de $Y$ et $Z_1$}
+\begin{itemize}
+\item \textbf{Borne $Y$} : $F(\overline{X})$ a un nombre fini de modes, il se calcule. Dans $G$, on remplace $\overline{v}^{-1}$ par $\widetilde{w}$, ce qui donne $\overline{H}$ :
+\[
+Y = \|A \overline{H}\| + (\text{erreur sur l'inverse, en } \delta).
+\]
+\item \textbf{Borne $Z_1$} : la norme d'un opérateur $T$ sur $E$ se calcule colonne par colonne,
+\[
+\|T\| = \max\Big( \sup_{k \geq 0} \frac{\|T e_k\|}{\|e_k\|},\ \|T e_\tau\| \Big), \qquad T = I - A\, DH(\overline{X}).
+\]
+  \begin{itemize}
+  \item colonnes $k \leq 2N-2$ et $e_\tau$ : calculées, plus l'erreur en $\delta$ ;
+  \item colonnes $k \geq 2N-1$ : majorées à la main, en $\dfrac{1}{d_2 (N\pi)^2}$.
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Calcul de $Z_2$}
+\begin{itemize}
+\item Il faut contrôler $1/v$ pour tout $v$ dans la boule $B_{r^*}(\overline{v})$, avec $q = m r^* < 1$ :
+\[
+\|v^{-1} - \overline{v}^{-1}\| \leq \frac{m^2}{1 - q}\, \|v - \overline{v}\|.
+\]
+\item On en déduit que $DH$ est lipschitzienne de constante $\kappa$, et
+\[
+\boxed{Z_2 = \|A\|\, \kappa}
+\]
+{\footnotesize
+\[
+\kappa = 2 c_2 + (a_1 + b_1)\, m^3 \frac{2 - q}{(1 - q)^2} + 2 b_1 |\overline{\tau}|\, m^4 \frac{3 - 3q + q^2}{(1 - q)^3} + 2 b_1 \frac{m^3}{(1 - q)^3}.
+\]
+}
+\item \underline{Difficulté} : $m \geq \|\overline{v}^{-1}\|$ est grand quand $\overline{v}$ s'approche de $0$, et il apparaît à la puissance $4$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusion de la preuve}
+\begin{itemize}
+\item Si $2 Y Z_2 < (1 - Z_1)^2$, le plus petit rayon qui convient est
+\[
+\boxed{
+r_{\min} = \frac{1 - Z_1 - \sqrt{(1 - Z_1)^2 - 2 Y Z_2}}{Z_2}
+}
+\]
+\item Si $r_{\min} \leq r^*$, il existe une unique solution exacte $X^\star = (v^\star, \tau^\star)$ à distance au plus $r_{\min}$ de $\overline{X}$.
+\item \textbf{Positivité} : comme $\|u\|_\infty \leq \|u\|_{l^1_\nu}$, on a pour tout $x$
+\[
+v^\star(x) \geq \overline{v}(x) - r_{\min},
+\]
+donc $v^\star > 0$ dès que $r_{\min} < \min \overline{v}$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Les $6$ solutions testées}
+\begin{center}
+\makebox[\textwidth][c]{\includegraphics[width=1.08\textwidth]{figures/solutions_validees.pdf}}
+
+{\small $d_2 = 0{,}005$, $N = 80$, $\nu = 1$, $r^* = 10^{-4}$.}
+\end{center}
+\end{frame}
+
+\begin{frame}{Résultats}
+\begin{center}
+{\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+Sol. & Mode & $\min \overline{v}$ & $Y$ & $Z_1$ & $Z_2$ & $r_{\min}$ \\
+\hline
+1 & 2 & $0{,}032$ & $6{,}6 \cdot 10^{-10}$ & $6{,}2 \cdot 10^{-3}$ & $5{,}5 \cdot 10^{6}$ & $6{,}6 \cdot 10^{-10}$ \\
+2 & 1 & $0{,}036$ & $2{,}6 \cdot 10^{-10}$ & $8{,}0 \cdot 10^{-3}$ & $4{,}7 \cdot 10^{6}$ & $2{,}6 \cdot 10^{-10}$ \\
+3 & 4 & $0{,}013$ & $9{,}5 \cdot 10^{-10}$ & $5{,}9 \cdot 10^{-3}$ & $3{,}6 \cdot 10^{8}$ & $1{,}2 \cdot 10^{-9}$ \\
+4 & 1 & $0{,}036$ & $2{,}6 \cdot 10^{-10}$ & $8{,}0 \cdot 10^{-3}$ & $4{,}7 \cdot 10^{6}$ & $2{,}6 \cdot 10^{-10}$ \\
+5 & 2 & $0{,}032$ & $6{,}6 \cdot 10^{-10}$ & $6{,}2 \cdot 10^{-3}$ & $2{,}4 \cdot 10^{8}$ & $7{,}2 \cdot 10^{-10}$ \\
+6 & 3 & $0{,}028$ & $7{,}0 \cdot 10^{-10}$ & $5{,}0 \cdot 10^{-3}$ & $2{,}9 \cdot 10^{7}$ & $7{,}1 \cdot 10^{-10}$ \\
+\hline
+\end{tabular}
+}
+\end{center}
+{\small
+\begin{itemize}
+\item Les $6$ solutions sont validées : il existe une solution exacte positive à moins de $1{,}3 \cdot 10^{-9}$ de chacune (aux erreurs d'arrondi près).
+\item $Z_2$ limite la méthode : pour le mode $4$, $2YZ_2 \approx 0{,}7$, et il faut rester sous $(1 - Z_1)^2 \approx 1$.
+\item Solutions $1$ et $5$ : mêmes $Y$ et $Z_1$, mais $\|A\| \approx 3{,}8$ contre $166$. On ne l'explique pas encore.
+\end{itemize}
+}
+\end{frame}
+
+\begin{frame}{Suite du projet}
+\begin{itemize}
+\item \textbf{Rigueur de la preuve} : contrôler les erreurs d'arrondi, par exemple avec l'arithmétique d'intervalles.
+\item \textbf{Le long des branches} : jusqu'où la preuve fonctionne-t-elle quand $d_2$ varie ?
+\item \textbf{Retour au système SKT} : à partir d'une solution du système limite, trouver une solution stationnaire pour $\rho_{12}$ grand, et estimer leur distance.
+\item \textbf{Autres régimes} : si $B < A < \frac{B + C}{2}$, des branches pourraient partir de la solution constante.
+\item \textbf{Dimension $n \geq 2$}.
+\end{itemize}
+\end{frame}
+\end{document}
