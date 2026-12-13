@@ -149,7 +149,7 @@ def main() :
     N = 50
     tol= 0.02 ## tolérance pour savoir si u est constante ou pas
     tau = 0.24
-    rho = 1.5
+    rho = 1.3
     n_runs=100
     X = initialize(N,tau,rho)
     X_init = X.copy()  # newton modifie X en place

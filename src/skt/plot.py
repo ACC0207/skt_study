@@ -45,6 +45,25 @@ def plot_runs(runs):
         plt.show()
     else: print("Pas de convergence")
 
+def plot_runs_slide(runs, path=None):
+    """Trace quelques runs côte à côte en grand : v initial, v et u = tau/v, avec une seule légende pour toute la figure"""
+    x = np.linspace(0, 1, 500)
+    with plt.rc_context({"font.size": 17}):
+        fig, axes = plt.subplots(1, len(runs), figsize=(12, 6), sharey=True, squeeze=False)
+        for ax, (X_init, X_sol) in zip(axes[0], runs):
+            plot_solution(X_init, X_sol, ax=ax)
+            ax.plot(x, X_sol[-1] / utils.eval_cos_series(X_sol[:-1], x), color="tab:red", lw=2.5)
+            ax.set_title("")
+            ax.set_ylabel("")
+            ax.get_legend().remove()
+            ax.set_xticks([0, 0.5, 1])
+        v_init, v, _, u = axes[0, 0].lines  # la 3e ligne est l'axe y = 0
+        fig.tight_layout(rect=(0, 0.1, 1, 1))
+        fig.legend([v_init, v, u], [r"$v_{\mathrm{init}}$", "$v$", r"$u = \tau/v$"], loc="lower center", ncol=3, frameon=False)
+        if path is not None:
+            fig.savefig(path)
+        plt.show()
+
 def plot_coefficients(runs_conv):
     n = len(runs_conv)
     if n == 0:
