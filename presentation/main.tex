@@ -635,12 +635,30 @@ Y = \|A \overline{H}\| + (\text{erreur sur l'inverse, en } \delta).
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Calcul de $Z_2$}
+\begin{frame}{Calcul de $Z_2$ (1/2)}
 \begin{itemize}
 \item Il faut contrôler $1/v$ pour tout $v$ dans la boule $B_{r^*}(\overline{v})$, avec $q = m r^* < 1$ :
 \[
 \|v^{-1} - \overline{v}^{-1}\| \leq \frac{m^2}{1 - q}\, \|v - \overline{v}\|.
 \]
+\item Seuls trois termes de $DH(X)$ dépendent de $X$ :
+{\small
+\[
+DH(X) =
+\begin{pmatrix}
+d_2 \Delta + a_2 I - 2 c_2\, \mathcal{M}(v) & -b_2 e_0 \\[2pt]
+\langle \psi(X), \cdot \rangle & -b_1 (v^{-2})_0
+\end{pmatrix},
+\]
+\[
+\psi(X) = -a_1 v^{-2} + 2 b_1 \tau\, v^{-3}.
+\]
+}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Calcul de $Z_2$ (2/2)}
+\begin{itemize}
 \item On en déduit que $DH$ est lipschitzienne de constante $\kappa$, et
 \[
 \boxed{Z_2 = \|A\|\, \kappa}
@@ -700,7 +718,7 @@ Sol. & Mode & $\min \overline{v}$ & $Y$ & $Z_1$ & $Z_2$ & $r_{\min}$ \\
 \begin{itemize}
 \item Les $6$ solutions sont validées : il existe une solution exacte positive à moins de $1{,}3 \cdot 10^{-9}$ de chacune (aux erreurs d'arrondi près).
 \item $Z_2$ limite la méthode : pour le mode $4$, $2YZ_2 \approx 0{,}7$, et il faut rester sous $(1 - Z_1)^2 \approx 1$.
-\item Solutions $1$ et $5$ : mêmes $Y$ et $Z_1$, mais $\|A\| \approx 3{,}8$ contre $166$. On ne l'explique pas encore.
+\item Solutions $1$ et $5$ : mêmes $Y$ et $Z_1$, mais $\|A\| \approx 3{,}8$ contre $166$ : la solution $5$ est presque invariante par translation (annexe).
 \end{itemize}
 }
 \end{frame}
@@ -940,6 +958,80 @@ Z_1 + Z_2\, r_{\min} = 1 - \sqrt{\Delta} < 1.
 |u(x)| = \Big| u_0 + 2 \sum_{k \geq 1} u_k \cos(k\pi x) \Big| \leq |u_0| + 2 \sum_{k \geq 1} |u_k| \leq \|u\|_{l^1_\nu},
 \]
 donc $|v^\star(x) - \overline{v}(x)| \leq r_{\min}$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Solutions $1$ et $5$ : écart sur $\|A\|$}
+\begin{center}
+\includegraphics[width=0.95\textwidth]{figures/modes2_translation.png}
+\end{center}
+\begin{itemize}
+\item Les solutions $1$ et $5$ se déduisent l'une de l'autre par $x \mapsto x + 1/2$ : mêmes $\overline{\tau}$, $\min \overline{v}$, $Y$ et $Z_1$.
+\item Mais $\|A\| \approx 3{,}8$ contre $166$ : $Z_2$ est $40$ fois plus grand.
+\item À droite : pour la solution $5$, $DH^{<N}$ a une direction presque dans son noyau, proche de $\overline{v}'$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Solutions $1$ et $5$ : séparation en deux blocs}
+\small
+\begin{itemize}
+\item $\cos(k\pi(1 - x)) = (-1)^k \cos(k\pi x)$ : modes pairs = symétrique par rapport à $x = 1/2$, modes impairs = antisymétrique.
+\item En mode $2$, $\overline{v}$ n'a que des modes pairs, et $DH(\overline{X})$ ne mélange pas les deux types de perturbations. Avec d'abord les modes pairs et $\tau$, puis les modes impairs :
+\[
+DH^{<N} = \begin{pmatrix} P & 0 \\ 0 & I \end{pmatrix}, \qquad A_N = \begin{pmatrix} P^{-1} & 0 \\ 0 & I^{-1} \end{pmatrix}.
+\]
+\item $\|A\|$ est grand dès qu'un des deux blocs est presque singulier. Plus petites valeurs singulières :
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+ & $P$ (symétrique) & $I$ (antisymétrique) \\
+\hline
+Solution $1$ & $\approx 0{,}25$ & $\approx 0{,}40$ \\
+Solution $5$ & $\approx 0{,}25$ & $\approx 7 \cdot 10^{-3}$ \\
+\hline
+\end{tabular}
+\end{center}
+\item Pour la solution $5$, le max dans $\|A\|$ est atteint sur la colonne du mode $1$ (impair).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Solutions $1$ et $5$ : invariance par translation approchée}
+\begin{itemize}
+\item Sur $\mathbb{R}$, toute translatée de $\overline{v}$ serait solution, donc $\overline{v}'$ serait dans le noyau. En dérivant $F(\overline{v}, \overline{\tau}) = 0$ par rapport à $x$ :
+\[
+d_2 (\overline{v}')'' + (a_2 - 2 c_2 \overline{v})\, \overline{v}' = 0, \qquad \text{i.e.} \quad DF_v(\overline{X})\, \overline{v}' = 0.
+\]
+\item La ligne $G$ ne voit pas $\overline{v}'$ : avec $\Psi(y) = \frac{a_1}{y} - \frac{b_1 \overline{\tau}}{y^2}$, on a $\psi(\overline{X})\, \overline{v}' = (\Psi \circ \overline{v})'$, donc
+\[
+DG(\overline{X})(\overline{v}', 0) = \Psi(\overline{v}(1)) - \Psi(\overline{v}(0)) = 0.
+\]
+\item Sur $[0, 1]$, Neumann empêche de translater : $(\overline{v}')'(0) = \overline{v}''(0) \neq 0$.
+  \begin{itemize}
+  \item Solution $5$ : creux en $x = 1/2$, loin des bords, $\overline{v}''(0) \approx -3{,}9$ : la translatée est presque une solution, $I$ presque singulier.
+  \item Solution $1$ : creux aux bords, $\overline{v}''(0) \approx 33$ : bloqués par Neumann.
+  \end{itemize}
+\item Pas une bifurcation : $DH$ reste inversible, mais mal conditionnée.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Solutions $1$ et $5$ : conséquences}
+\begin{itemize}
+\item Le long de la branche de la solution $5$, la plus petite valeur singulière de $I$ chute quand $d_2 \to 0$ :
+\begin{center}
+{\small
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$d_2$ & $0{,}01$ & $0{,}005$ & $0{,}002$ & $0{,}001$ \\
+\hline
+$\sigma_{\min}(I)$ & $10^{-1}$ & $7 \cdot 10^{-3}$ & $3 \cdot 10^{-5}$ & $5 \cdot 10^{-8}$ \\
+\hline
+\end{tabular}
+}
+\end{center}
+Sur l'autre branche de mode $2$, elle reste $\approx 0{,}35$.
+\item $\|A\| \approx 5 \cdot 10^4$ pour $d_2 = 0{,}002$ : la preuve ne devrait plus s'appliquer pour des $d_2$ plus petits.
+\item \textbf{Piste} : la solution $5$ est symétrique, et $H$ préserve les fonctions à modes pairs. En faisant la preuve dans ce sous-espace, la direction $\overline{v}'$ disparaît.
+\item Le phénomène devrait apparaître pour toute solution avec un creux intérieur (modes $3$, $4$, \dots), et la symétrie ne suffit plus pour les modes impairs.
 \end{itemize}
 \end{frame}
 
